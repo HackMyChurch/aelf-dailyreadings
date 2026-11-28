@@ -18,18 +18,24 @@ public class BibleChapterPagerAdapter extends FragmentStatePagerAdapter {
     private String mHighlightQuery;
     private String mReference;
     private String mBookmark;
+    private boolean mEdit;
 
     public BibleChapterPagerAdapter(@NonNull FragmentManager fm, @NonNull BibleBookEntry bibleBookEntry, int highlightChapterId, String highlightQuery, String reference) {
-        this(fm, bibleBookEntry, highlightChapterId, highlightQuery, reference, null);
+        this(fm, bibleBookEntry, highlightChapterId, highlightQuery, reference, null, false);
     }
 
     public BibleChapterPagerAdapter(@NonNull FragmentManager fm, @NonNull BibleBookEntry bibleBookEntry, int highlightChapterId, String highlightQuery, String reference, String bookmark) {
+        this(fm, bibleBookEntry, highlightChapterId, highlightQuery, reference, bookmark, false);
+    }
+
+    public BibleChapterPagerAdapter(@NonNull FragmentManager fm, @NonNull BibleBookEntry bibleBookEntry, int highlightChapterId, String highlightQuery, String reference, String bookmark, boolean edit) {
         super(fm, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
         mBibleBookEntry = bibleBookEntry;
         mHighlightChapterId = highlightChapterId;
         mHighlightQuery = highlightQuery;
         mReference = reference;
         mBookmark = bookmark;
+        mEdit = edit;
     }
 
     @NonNull
@@ -43,6 +49,7 @@ public class BibleChapterPagerAdapter extends FragmentStatePagerAdapter {
             args.putString(BibleChapterFragment.ARG_HIGHLIGHT, mHighlightQuery);
             args.putString(BibleChapterFragment.ARG_REFERENCE, mReference);
             args.putString(BibleChapterFragment.ARG_BOOKMARK, mBookmark);
+            args.putBoolean(BibleChapterFragment.ARG_EDIT, mEdit);
         }
         args.putString(BibleChapterFragment.ARG_BOOK_REF, mBibleBookEntry.getBookRef());
         args.putString(BibleChapterFragment.ARG_CHAPTER, chapter.getChapterRef());

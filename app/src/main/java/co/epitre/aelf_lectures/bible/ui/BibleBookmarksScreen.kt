@@ -1,19 +1,23 @@
 package co.epitre.aelf_lectures.bible.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.PopupProperties
 import co.epitre.aelf_lectures.R
 import co.epitre.aelf_lectures.bible.BibleBookFilterSheet
 import co.epitre.aelf_lectures.bible.BibleTreeRepository
@@ -97,23 +102,37 @@ fun BibleBookmarksScreen(
     CompositionLocalProvider(LocalRippleConfiguration provides rippleConfiguration) {
         Surface(color = bgColor, modifier = modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    if (bookmarks.isEmpty()) {
+                Crossfade(
+                    targetState = bookmarks.isEmpty(),
+                    animationSpec = tween(durationMillis = 300),
+                    label = "bookmarksEmptyCrossfade",
+                    modifier = Modifier.fillMaxSize()
+                ) { isEmpty ->
+                    if (isEmpty) {
                         BookmarksHint()
                     } else {
-                        BookmarkHeader(
-                            filterLabel = filterLabel,
-                            sortOrder = sortOrder,
-                            onOpenFilter = { isFilterSheetVisible = true },
-                            onSortChanged = { sortOrder = it }
-                        )
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            BookmarkHeader(
+                                filterLabel = filterLabel,
+                                sortOrder = sortOrder,
+                                onOpenFilter = { isFilterSheetVisible = true },
+                                onSortChanged = { sortOrder = it }
+                            )
 
-                        HorizontalDivider(color = dividerColor, thickness = 1.dp)
+                            HorizontalDivider(color = dividerColor, thickness = 1.dp)
 
-                        BookmarksList(
-                            bookmarks = filteredBookmarks,
-                            onItemClick = onItemClick
-                        )
+                            BookmarksList(
+                                bookmarks = filteredBookmarks,
+                                onItemClick = onItemClick,
+                                onEditBookmark = { bookmark ->
+                                    val link = "https://www.aelf.org/bible/${bookmark.bookRef}/${bookmark.chapterRef}?bookmark=${URLEncoder.encode(bookmark.id, "UTF-8")}&edit=true"
+                                    onItemClick(link)
+                                },
+                                onDeleteBookmark = { bookmark ->
+                                    actualRepository.deleteBookmark(bookmark.id)
+                                }
+                            )
+                        }
                     }
                 }
 
@@ -292,6 +311,8 @@ private fun BookmarkSortBar(
 private fun BookmarksList(
     bookmarks: List<BibleBookmark>,
     onItemClick: (String) -> Unit,
+    onEditBookmark: (BibleBookmark) -> Unit,
+    onDeleteBookmark: (BibleBookmark) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState()
 ) {
@@ -311,14 +332,24 @@ private fun BookmarksList(
             items = bookmarks,
             key = { it.id }
         ) { bookmark ->
-            BookmarkItem(
-                bookmark = bookmark,
-                onClick = {
-                    val link = "https://www.aelf.org/bible/${bookmark.bookRef}/${bookmark.chapterRef}?bookmark=${URLEncoder.encode(bookmark.id, "UTF-8")}"
-                    onItemClick(link)
-                }
-            )
-            HorizontalDivider(color = dividerColor, thickness = 1.dp)
+            Column(
+                modifier = Modifier.animateItem()
+            ) {
+                BookmarkItem(
+                    bookmark = bookmark,
+                    onClick = {
+                        val link = "https://www.aelf.org/bible/${bookmark.bookRef}/${bookmark.chapterRef}?bookmark=${URLEncoder.encode(bookmark.id, "UTF-8")}"
+                        onItemClick(link)
+                    },
+                    onEdit = {
+                        onEditBookmark(bookmark)
+                    },
+                    onDelete = {
+                        onDeleteBookmark(bookmark)
+                    }
+                )
+                HorizontalDivider(color = dividerColor, thickness = 1.dp)
+            }
         }
     }
 }
@@ -381,8 +412,12 @@ private fun BookmarksHint(
 private fun BookmarkItem(
     bookmark: BibleBookmark,
     onClick: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showMenu by remember { mutableStateOf(false) }
+
     val lectureBgColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
     val accentColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
     val textColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)
@@ -413,7 +448,14 @@ private fun BookmarkItem(
     val sanitizedText = sanitizeText(bookmark.exact)
 
     Surface(
-        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = accentColor),
+                onClick = onClick,
+                onLongClick = { showMenu = true }
+            ),
         color = lectureBgColor,
     ) {
         Column(
@@ -450,6 +492,41 @@ private fun BookmarkItem(
                     fontSize = 14.sp
                 )
             }
+        }
+
+        DropdownMenu(
+            expanded = showMenu,
+            onDismissRequest = { showMenu = false },
+            properties = PopupProperties(focusable = false),
+        ) {
+            DropdownMenuItem(
+                text = { Text("Éditer") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = null,
+                        tint = accentColor
+                    )
+                },
+                onClick = {
+                    showMenu = false
+                    onEdit()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Supprimer") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = accentColor
+                    )
+                },
+                onClick = {
+                    showMenu = false
+                    onDelete()
+                }
+            )
         }
     }
 }

@@ -33,6 +33,7 @@ public class BibleChapterFragment extends ReadingFragment implements AelfWebView
     public static final String ARG_HIGHLIGHT = "highlight";
     public static final String ARG_REFERENCE = "reference";
     public static final String ARG_BOOKMARK = "bookmark";
+    public static final String ARG_EDIT = "edit";
     public static final String ARG_BOOK_REF = "book_ref";
     public static final String ARG_CHAPTER = "chapter";
 
@@ -145,12 +146,14 @@ public class BibleChapterFragment extends ReadingFragment implements AelfWebView
         String highlight = "";
         String reference = "";
         String bookmark = "";
+        boolean edit = false;
         String book_ref = "";
         String chapter = "";
         if (args != null) {
             highlight = args.getString(ARG_HIGHLIGHT, "");
             reference = args.getString(ARG_REFERENCE, "");
             bookmark = args.getString(ARG_BOOKMARK, "");
+            edit = args.getBoolean(ARG_EDIT, false);
             book_ref = args.getString(ARG_BOOK_REF, "");
             chapter = args.getString(ARG_CHAPTER, "");
         }
@@ -205,6 +208,7 @@ public class BibleChapterFragment extends ReadingFragment implements AelfWebView
         htmlString.append("var highlight=").append(org.json.JSONObject.quote(highlight)).append(";\n");
         htmlString.append("var reference=").append(org.json.JSONObject.quote(reference)).append(";\n");
         htmlString.append("var target_bookmark=").append(org.json.JSONObject.quote(bookmark)).append(";\n");
+        htmlString.append("var target_edit=").append(edit).append(";\n");
         htmlString.append("var current_chapter=").append(org.json.JSONObject.quote(chapter)).append(";\n");
         htmlString.append("var current_book=").append(org.json.JSONObject.quote(book_ref)).append(";\n");
         htmlString.append("var current_bookmarks=").append(bookmarksJsonArray).append(";\n");

@@ -830,6 +830,9 @@
         }
         if (typeof window.target_bookmark !== 'undefined' && window.target_bookmark) {
             highlightTargetBookmark(window.target_bookmark);
+            if (typeof window.target_edit !== 'undefined' && window.target_edit) {
+                restoreSelectionForBookmark(window.target_bookmark);
+            }
         } else {
             document.documentElement.classList.remove('target-pending');
         }

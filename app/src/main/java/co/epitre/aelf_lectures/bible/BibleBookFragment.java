@@ -42,6 +42,7 @@ public class BibleBookFragment extends BibleFragment {
     private final static String BIBLE_SEARCH_QUERY = "bibleSearchQuery";
     private final static String BIBLE_REFERENCE = "bibleReference";
     private final static String BIBLE_BOOKMARK = "bibleBookmark";
+    private final static String BIBLE_EDIT = "bibleEdit";
 
     /**
      * Global Views
@@ -69,6 +70,8 @@ public class BibleBookFragment extends BibleFragment {
         String query = uri.getQueryParameter("query");
         String reference = uri.getQueryParameter("reference");
         String bookmark = uri.getQueryParameter("bookmark");
+        String editParam = uri.getQueryParameter("edit");
+        boolean edit = "true".equalsIgnoreCase(editParam) || "1".equals(editParam);
 
         int biblePartId = 0;
         int bibleBookId = 0;
@@ -121,7 +124,7 @@ public class BibleBookFragment extends BibleFragment {
             }
         }
 
-        return newInstance(biblePartId, bibleBookId, bibleChapterId, query, reference, bookmark);
+        return newInstance(biblePartId, bibleBookId, bibleChapterId, query, reference, bookmark, edit);
     }
 
     public static BibleBookFragment newInstance(int biblePartId, int bibleBookId) {
@@ -137,6 +140,10 @@ public class BibleBookFragment extends BibleFragment {
     }
 
     public static BibleBookFragment newInstance(int biblePartId, int bibleBookId, int bibleChapterId, String query, String reference, String bookmark) {
+        return newInstance(biblePartId, bibleBookId, bibleChapterId, query, reference, bookmark, false);
+    }
+
+    public static BibleBookFragment newInstance(int biblePartId, int bibleBookId, int bibleChapterId, String query, String reference, String bookmark, boolean edit) {
         BibleBookFragment fragment = new BibleBookFragment();
 
         Bundle args = new Bundle();
@@ -146,6 +153,7 @@ public class BibleBookFragment extends BibleFragment {
         args.putString(BIBLE_SEARCH_QUERY, query);
         args.putString(BIBLE_REFERENCE, reference);
         args.putString(BIBLE_BOOKMARK, bookmark);
+        args.putBoolean(BIBLE_EDIT, edit);
         fragment.setArguments(args);
 
         return fragment;
@@ -174,6 +182,7 @@ public class BibleBookFragment extends BibleFragment {
         String query = null;
         String reference = null;
         String bookmark = null;
+        boolean edit = false;
 
         if (args != null) {
             biblePartId = args.getInt(BIBLE_PART_ID, 0);
@@ -182,6 +191,7 @@ public class BibleBookFragment extends BibleFragment {
             query = args.getString(BIBLE_SEARCH_QUERY);
             reference = args.getString(BIBLE_REFERENCE);
             bookmark = args.getString(BIBLE_BOOKMARK);
+            edit = args.getBoolean(BIBLE_EDIT, false);
         }
 
         BiblePart biblePart = BibleBookList.getInstance().getParts().get(biblePartId);
@@ -196,7 +206,7 @@ public class BibleBookFragment extends BibleFragment {
         actionBar.setTitle(mBibleBookEntry.getBookName());
 
         // Setup the pager
-        mBibleChapterPagerAdapter = new BibleChapterPagerAdapter(getChildFragmentManager(), mBibleBookEntry, bibleChapterId, query, reference, bookmark);
+        mBibleChapterPagerAdapter = new BibleChapterPagerAdapter(getChildFragmentManager(), mBibleBookEntry, bibleChapterId, query, reference, bookmark, edit);
         mViewPager = view.findViewById(R.id.bible_chapter_pager);
         mViewPager.setAdapter(mBibleChapterPagerAdapter);
         mTabLayout = view.findViewById(R.id.bible_chapter_layout);
@@ -259,6 +269,7 @@ public class BibleBookFragment extends BibleFragment {
         String query = args.getString(BIBLE_SEARCH_QUERY);
         String reference = args.getString(BIBLE_REFERENCE);
         String bookmark = args.getString(BIBLE_BOOKMARK);
+        boolean edit = args.getBoolean(BIBLE_EDIT, false);
         String separator = "?";
 
         if (query != null ) {
@@ -273,6 +284,9 @@ public class BibleBookFragment extends BibleFragment {
 
         if (bookmark != null ) {
             route += separator + "bookmark=" + bookmark;
+            if (edit) {
+                route += "&edit=true";
+            }
         }
 
         return route;
