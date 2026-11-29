@@ -407,6 +407,8 @@ private fun BookmarkItem(
             } else {
                 append(", ${bookmark.startVerse}-$end")
             }
+        } else if (bookmark.endVerse > 0) {
+            append(", 1-${bookmark.endVerse}")
         }
     }
 

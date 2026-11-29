@@ -61,11 +61,10 @@ public class BibleBookChapter {
             verse = verse.replaceAll("[\\[\\]+*]*", "<span aria-hidden=\"true\">$0</span>");
 
             chapterStringBuilder.append("<span class=\"line\"");
-            if (verseRef != null && !verseRef.isEmpty()) {
-                chapterStringBuilder.append(" id=\"verse-");
-                chapterStringBuilder.append(verseRef);
-                chapterStringBuilder.append("\"");
-            }
+            String effectiveVerseId = (verseRef != null && !verseRef.isEmpty()) ? verseRef : "0";
+            chapterStringBuilder.append(" id=\"verse-");
+            chapterStringBuilder.append(effectiveVerseId);
+            chapterStringBuilder.append("\"");
             chapterStringBuilder.append(" tabindex=\"0\">");
             if (verseRef != null && !verseRef.isEmpty()) {
                 chapterStringBuilder.append("<span aria-hidden=\"true\" class=\"verse\">");

@@ -174,4 +174,36 @@ class BibleBookmarkTest {
         assertEquals(bmEsther13b, sorted[0])
         assertEquals(bmEsther13d, sorted[1])
     }
+
+    @Test
+    fun testPrologueAndVerse0BookmarkSerializationAndOrdering() {
+        // Ben Sira Prologue (Chapter 0, Verse 0) and Cantique des Cantiques preliminary text (Verse 0)
+        val bmBenSiraPrologue = BibleBookmark(
+            bookRef = "Si", chapterRef = "0", startVerse = 0, startOffset = 0,
+            endVerse = 0, endOffset = 50, exact = "LA LOI, les Prophètes..."
+        )
+        val bmCantiqueElle = BibleBookmark(
+            bookRef = "Ct", chapterRef = "2", startVerse = 0, startOffset = 0,
+            endVerse = 0, endOffset = 4, exact = "ELLE"
+        )
+        val bmCantiqueVerse1 = BibleBookmark(
+            bookRef = "Ct", chapterRef = "2", startVerse = 1, startOffset = 0,
+            endVerse = 1, endOffset = 20, exact = "Je suis la rose..."
+        )
+
+        val jsonString = bmBenSiraPrologue.toJsonString()
+        val restored = BibleBookmark.fromJsonString(jsonString)
+
+        assertEquals("Si", restored.bookRef)
+        assertEquals("0", restored.chapterRef)
+        assertEquals(0, restored.startVerse)
+        assertEquals(0, restored.startOffset)
+
+        val list = listOf(bmCantiqueVerse1, bmCantiqueElle, bmBenSiraPrologue)
+        val sorted = list.sortedWith(BibleBookmarkRepository.BIBLE_ORDER_COMPARATOR)
+
+        assertEquals(bmCantiqueElle, sorted[0])
+        assertEquals(bmCantiqueVerse1, sorted[1])
+        assertEquals(bmBenSiraPrologue, sorted[2])
+    }
 }

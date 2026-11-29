@@ -534,8 +534,8 @@
         if (!bm || !bm.range || !bm.id) return;
         activeBookmarksMap[bm.id] = bm;
 
-        var startVerseNum = bm.range.startVerse || 1;
-        var endVerseNum = bm.range.endVerse || startVerseNum;
+        var startVerseNum = (typeof bm.range.startVerse === 'number') ? bm.range.startVerse : 1;
+        var endVerseNum = (typeof bm.range.endVerse === 'number') ? bm.range.endVerse : startVerseNum;
         if (endVerseNum < startVerseNum) endVerseNum = startVerseNum;
 
         var startPt = findDomPointInVerse(startVerseNum, bm.range.startOffset || 0);
