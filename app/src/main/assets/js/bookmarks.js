@@ -433,6 +433,10 @@
         var bm = activeBookmarksMap[bookmarkId];
         if (!bm) return;
 
+        if (editingBookmarkObj && editingBookmarkObj.id !== bookmarkId) {
+            cancelEditing(true);
+        }
+
         editingBookmarkObj = bm;
         currentEditingBookmarkId = bookmarkId;
 
@@ -498,6 +502,9 @@
             editingBookmarkObj = null;
         }
         currentEditingBookmarkId = null;
+        if (selection) {
+            selection.removeAllRanges();
+        }
         if (window.AndroidBridge && window.AndroidBridge.onSelectionStateChanged) {
             window.AndroidBridge.onSelectionStateChanged(false, "");
         }
@@ -576,6 +583,8 @@
                 if (window.AndroidBridge && window.AndroidBridge.onSelectionStateChanged) {
                     window.AndroidBridge.onSelectionStateChanged(true, editingBookmarkObj.id);
                 }
+            } else {
+                cancelEditing(true);
             }
             return;
         }
