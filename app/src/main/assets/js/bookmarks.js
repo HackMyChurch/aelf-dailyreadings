@@ -98,6 +98,46 @@
     }
 
     /**
+     * Gets all verse elements corresponding to an integer verse number in document order.
+     * E.g., for verseNum = 13, returns elements with id 'verse-13', 'verse-13a', 'verse-13b', etc.
+     */
+    function getVerseElementsForNum(verseNum) {
+        var allVerses = document.querySelectorAll('[id^="verse-"]');
+        var result = [];
+        for (var i = 0; i < allVerses.length; i++) {
+            var el = allVerses[i];
+            var num = parseInt(el.id.replace('verse-', ''), 10);
+            if (num === verseNum) {
+                result.push(el);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns clean text nodes across all verse elements belonging to an integer verse number or a specific verse element.
+     */
+    function getCleanTextNodesForVerse(verseNumOrEl) {
+        var textNodes = [];
+        if (typeof verseNumOrEl === 'number') {
+            var els = getVerseElementsForNum(verseNumOrEl);
+            for (var i = 0; i < els.length; i++) {
+                var nodes = getCleanTextNodes(els[i]);
+                for (var j = 0; j < nodes.length; j++) {
+                    textNodes.push(nodes[j]);
+                }
+            }
+        } else if (verseNumOrEl && verseNumOrEl.nodeType) {
+            var num = parseInt(verseNumOrEl.id.replace('verse-', ''), 10);
+            if (!isNaN(num)) {
+                return getCleanTextNodesForVerse(num);
+            }
+            return getCleanTextNodes(verseNumOrEl);
+        }
+        return textNodes;
+    }
+
+    /**
      * Resolves a DOM node and DOM offset to verse number and clean character offset.
      * Uses Range.cloneContents() to accurately count clean characters preceding (node, domOffset).
      */
@@ -114,10 +154,12 @@
         }
 
         var verseNum = parseInt(verseEl.id.replace('verse-', ''), 10);
+        var verseEls = getVerseElementsForNum(verseNum);
+        var firstVerseEl = verseEls.length > 0 ? verseEls[0] : verseEl;
 
         try {
             var r = document.createRange();
-            r.setStart(verseEl, 0);
+            r.setStart(firstVerseEl, 0);
 
             if (node.nodeType === Node.TEXT_NODE) {
                 var safeOffset = Math.min(domOffset, node.textContent.length);
@@ -147,8 +189,8 @@
     /**
      * Finds DOM text node and offset inside a verse element for a given clean character offset.
      */
-    function findDomPointInVerse(verseElement, targetOffset) {
-        var textNodes = getCleanTextNodes(verseElement);
+    function findDomPointInVerse(verseNumOrEl, targetOffset) {
+        var textNodes = getCleanTextNodesForVerse(verseNumOrEl);
         var currentOffset = 0;
 
         for (var i = 0; i < textNodes.length; i++) {
@@ -163,7 +205,9 @@
             var lastNode = textNodes[textNodes.length - 1];
             return { node: lastNode, offset: lastNode.textContent.length };
         }
-        return { node: verseElement, offset: 0 };
+        var firstEl = (typeof verseNumOrEl === 'number') ?
+            (getVerseElementsForNum(verseNumOrEl)[0] || null) : verseNumOrEl;
+        return firstEl ? { node: firstEl, offset: 0 } : null;
     }
 
     /**
@@ -487,13 +531,8 @@
         var endVerseNum = bm.range.endVerse || startVerseNum;
         if (endVerseNum < startVerseNum) endVerseNum = startVerseNum;
 
-        var startVerseEl = document.getElementById('verse-' + startVerseNum);
-        var endVerseEl = document.getElementById('verse-' + endVerseNum) || startVerseEl;
-        if (!startVerseEl) return;
-        if (!endVerseEl) endVerseEl = startVerseEl;
-
-        var startPt = findDomPointInVerse(startVerseEl, bm.range.startOffset || 0);
-        var endPt = findDomPointInVerse(endVerseEl, bm.range.endOffset || 0);
+        var startPt = findDomPointInVerse(startVerseNum, bm.range.startOffset || 0);
+        var endPt = findDomPointInVerse(endVerseNum, bm.range.endOffset || 0);
 
         if (!startPt) return;
         if (!endPt) endPt = startPt;
@@ -655,15 +694,8 @@
             delete activeBookmarksMap[editingBookmarkObj.id];
         }
 
-        var startVerseEl = document.getElementById('verse-' + mergedRange.startVerse);
-        var endVerseEl = document.getElementById('verse-' + mergedRange.endVerse);
-        if (!startVerseEl || !endVerseEl) {
-            log("saveCurrentSelection ABORT: verse element not found for " + mergedRange.startVerse + " or " + mergedRange.endVerse);
-            return;
-        }
-
-        var startPt = findDomPointInVerse(startVerseEl, mergedRange.startOffset);
-        var endPt = findDomPointInVerse(endVerseEl, mergedRange.endOffset);
+        var startPt = findDomPointInVerse(mergedRange.startVerse, mergedRange.startOffset);
+        var endPt = findDomPointInVerse(mergedRange.endVerse, mergedRange.endOffset);
 
         if (!startPt || !endPt) {
             log("saveCurrentSelection ABORT: startPt or endPt is null");

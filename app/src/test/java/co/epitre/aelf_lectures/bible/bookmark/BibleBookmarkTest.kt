@@ -154,4 +154,24 @@ class BibleBookmarkTest {
         assertEquals(bmMatthew, sorted[3])
         assertEquals(bmRevelation, sorted[4])
     }
+
+    @Test
+    fun testEsther3SubVerseBookmarkOrdering() {
+        // In Esther chapter 3, verse 13 is split across 13, 13a, 13b... 13g.
+        // Both bookmarks keep startVerse = 13, but have cumulative offsets.
+        val bmEsther13b = BibleBookmark(
+            bookRef = "Est", chapterRef = "3", startVerse = 13, startOffset = 350,
+            endVerse = 13, endOffset = 450, exact = "Sub-verse 13b text"
+        )
+        val bmEsther13d = BibleBookmark(
+            bookRef = "Est", chapterRef = "3", startVerse = 13, startOffset = 700,
+            endVerse = 13, endOffset = 800, exact = "Sub-verse 13d text"
+        )
+
+        val list = listOf(bmEsther13d, bmEsther13b)
+        val sorted = list.sortedWith(BibleBookmarkRepository.BIBLE_ORDER_COMPARATOR)
+
+        assertEquals(bmEsther13b, sorted[0])
+        assertEquals(bmEsther13d, sorted[1])
+    }
 }
