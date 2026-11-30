@@ -27,8 +27,7 @@ import co.epitre.aelf_lectures.LecturesApplication;
 public class BibleController {
     private static final String TAG = "BibleController";
     private static BibleController instance;
-    private InitThread initThread;
-    private File dbFile;
+    private final InitThread initThread;
     private SQLiteDatabase db;
 
     private static final List<String> tokenIgnore = Arrays.asList(
@@ -71,8 +70,7 @@ public class BibleController {
             try {
                 initThread.join();
                 break;
-            } catch (InterruptedException e) {
-                continue;
+            } catch (InterruptedException ignored) {
             }
         }
     }
@@ -136,6 +134,10 @@ public class BibleController {
     public List<BibleVerse> getBookChapterVerses(String bookRef, String chapterRef) {
         waitReady();
 
+        if (db == null) {
+            return new ArrayList<>();
+        }
+
         Cursor cursor = db.query(
                 "verses",
                 new String[]{"verse", "text"},
@@ -174,6 +176,10 @@ public class BibleController {
 
     public Cursor search(String search, Sort sort, List<String> books) {
         waitReady();
+
+        if (db == null) {
+            return null;
+        }
 
         // Filter joining & special punctuation characters (keep letters, digits, spaces, and wildcard *)
         search = search.replaceAll("[^\\p{L}\\p{N}\\s*]", " ").replaceAll("\\s+", " ").trim();
@@ -337,25 +343,76 @@ public class BibleController {
         }
 
         public void run() {
-            // Load index from cache
-            CopyIndexToCache();
-
-            // Open index
-            db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, OPEN_READONLY);
-        }
-
-        private void CopyIndexToCache() {
-            InputStream in = null;
-            OutputStream out = null;
             String filename = "bible.db";
-            dbFile = new File(context.getCacheDir(), filename);
+            File dbFile = new File(context.getCacheDir(), filename);
 
-            // Skip copy if already done to avoid I/Os
-            if (dbFile.exists()) {
+            // Open the database from cache if it looks sane
+            db = maybeOpenFromCache(dbFile);
+            if (db != null) {
                 return;
             }
 
             // Copy from assets
+            copyIndexToCache(filename, dbFile);
+
+            // Open index
+            try {
+                db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, OPEN_READONLY);
+            } catch (SQLiteException e) {
+                Log.e(TAG, "Failed to open Bible database after copy from assets", e);
+            }
+        }
+
+        // Try to open a cached database if present and valid
+        private SQLiteDatabase maybeOpenFromCache(File file) {
+            SQLiteDatabase db = null;
+
+            if (!file.exists()) {
+                return null;
+            }
+
+            try {
+                db = SQLiteDatabase.openDatabase(file.getPath(), null, OPEN_READONLY);
+                if (db.isDatabaseIntegrityOk()) {
+                    return db;
+                } else {
+                    Log.w(TAG, "Bible database integrity check failed, corrupted file detected");
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to open existing Bible database for integrity check", e);
+            }
+
+            if (db != null) {
+                db.close();
+            }
+
+            deleteDatabaseFile(file);
+            return null;
+        }
+
+        private void deleteDatabaseFile(File file) {
+            Log.w(TAG, "Deleting database file: " + file.getPath());
+            if (file.exists() && !file.delete()) {
+                Log.w(TAG, "Failed to delete corrupted database file: " + file.getPath());
+            }
+            File journal = new File(file.getPath() + "-journal");
+            if (journal.exists() && !journal.delete()) {
+                Log.w(TAG, "Failed to delete journal file: " + journal.getPath());
+            }
+            File wal = new File(file.getPath() + "-wal");
+            if (wal.exists() && !wal.delete()) {
+                Log.w(TAG, "Failed to delete wal file: " + wal.getPath());
+            }
+            File shm = new File(file.getPath() + "-shm");
+            if (shm.exists() && !shm.delete()) {
+                Log.w(TAG, "Failed to delete shm file: " + shm.getPath());
+            }
+        }
+
+        private void copyIndexToCache(String filename, File dbFile) {
+            InputStream in = null;
+            OutputStream out = null;
+
             AssetManager assetManager = context.getAssets();
             try {
                 // Open source and destination
@@ -365,11 +422,11 @@ public class BibleController {
                 // Copy
                 byte[] buffer = new byte[1024];
                 int read;
-                while((read = in.read(buffer)) != -1){
+                while ((read = in.read(buffer)) != -1) {
                     out.write(buffer, 0, read);
                 }
-            } catch(IOException e) {
-                Log.e("tag", "Failed to copy asset file: " + filename, e);
+            } catch (IOException e) {
+                Log.e(TAG, "Failed to copy asset file: " + filename, e);
             } finally {
                 close(in);
                 close(out);
