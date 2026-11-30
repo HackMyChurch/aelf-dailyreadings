@@ -311,7 +311,9 @@ public class BibleBookFragment extends BibleFragment {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 listPopupWindow.dismiss();
-                mViewPager.setCurrentItem(position);
+                if (mViewPager == null) {
+                    mViewPager.setCurrentItem(position);
+                }
             }
         });
 
