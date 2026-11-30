@@ -69,7 +69,9 @@ import co.epitre.aelf_lectures.bible.data.bible.BibleBookEntryType
 import co.epitre.aelf_lectures.bible.data.bible.BibleBookList
 import co.epitre.aelf_lectures.bible.data.bible.BiblePart
 import co.epitre.aelf_lectures.settings.SettingsActivity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun BibleMenuScreen(
@@ -92,8 +94,10 @@ fun BibleMenuScreen(
 
     LaunchedEffect(Unit) {
         // Reload the last page
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        val lastPageStr = prefs.getString(SettingsActivity.KEY_BIBLE_LAST_PAGE, null)
+        val lastPageStr = withContext(Dispatchers.IO) {
+            val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+            prefs.getString(SettingsActivity.KEY_BIBLE_LAST_PAGE, null)
+        }
         if (lastPageStr == null) {
             return@LaunchedEffect
         }
