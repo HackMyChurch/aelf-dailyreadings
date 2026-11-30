@@ -398,6 +398,10 @@ public class SectionLecturesFragment extends SectionFragment implements
     //
 
     private void applyOffice() {
+        if (mViewPager == null) {
+            return;
+        }
+
         lecturesPagerAdapter = new LecturePagerAdapter(getChildFragmentManager(), office, whatwhen.copy());
         mViewPager.setAdapter(lecturesPagerAdapter);
         mViewPager.setCurrentItem(position);
