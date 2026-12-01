@@ -15,6 +15,11 @@
     <!-- 82: Add support for opening external links -->
     <item name="api_version" type="integer">82</item>
 
+    <!-- Major/minor changelog breakpoint: last versionCode of the last major (feature) release.
+         Upgrades from a version <= this show the major changelog; > this show the minor changelog.
+         Keep in sync with app_version (top of file) and the changelogs below. -->
+    <item name="changelog_major_breakpoint" type="integer">86</item>
+
     <!-- Drawer actions -->
     <string name="drawer_open">Ouvrir la liste des offices</string>
     <string name="drawer_close">Fermer la liste des offices</string>
@@ -57,7 +62,7 @@
     </string>
 
     <string name="dialog_whats_new_title">Nouveautés</string>
-    <string name="dialog_whats_new_content">Merci d\'avoir mis à jour \"&app_name;\" !
+    <string name="dialog_whats_new_major_content">Merci d\'avoir mis à jour \"&app_name;\" !
         \n
         \n🔖 Nouvelle fonction dans la Bible : Les signets\; pour retrouver rapidement un passage de
         votre choix. Sélectionnez, cliquez sur « Ajouter un signet », et c\'est fait !
@@ -71,6 +76,14 @@
         \n
         \nMerci pour vos retours, commentaires et suggestions qui permettent à cette application de
         devenir meilleure 😇
+    </string>
+
+    <!-- Minor changelog: changes since the last major release (versions > changelog_major_breakpoint) -->
+    <string name="dialog_whats_new_minor_content">Merci d\'avoir mis à jour \"&app_name;\" !
+        \n
+        \nCette version apporte de nombreux petits ajustements, particulièrement autour des "signets"
+        dans la Bible. Notamment, les signets peuvent maintenant être créés dans le prologue de Ben
+        Sira ainsi que sur des versets non numérotés.
     </string>
 
 	<!-- Buttons -->

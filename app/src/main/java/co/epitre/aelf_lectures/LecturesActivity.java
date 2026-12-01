@@ -108,7 +108,15 @@ public class LecturesActivity extends BaseActivity implements
             // update saved version
             editor.putInt(SettingsActivity.KEY_APP_VERSION, currentVersion);
             editor.putInt(SettingsActivity.KEY_APP_PREVIOUS_VERSION, savedVersion);
-            DialogsKt.displayWhatsNewDialog(this);
+
+            // Major/minor changelog: new installs or upgrades from <= breakpoint show the major
+            // (feature) changelog; upgrades from > breakpoint show the minor changelog.
+            int majorBreakpoint = getResources().getInteger(R.integer.changelog_major_breakpoint);
+            if (savedVersion <= majorBreakpoint) {
+                DialogsKt.displayMajorWhatsNewDialog(this);
+            } else {
+                DialogsKt.displayMinorWhatsNewDialog(this);
+            }
 
             // Purge cache on upgrade (get new Bible index if any, ...)
             deleteCache();

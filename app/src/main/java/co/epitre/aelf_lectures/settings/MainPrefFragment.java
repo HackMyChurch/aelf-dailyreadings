@@ -71,7 +71,7 @@ public class MainPrefFragment extends BasePrefFragment {
         Preference newsPref = findPreference(SettingsActivity.KEY_APP_NEWS);
         assert newsPref != null;
         newsPref.setOnPreferenceClickListener(preference -> {
-            DialogsKt.displayWhatsNewDialog(getContext());
+            DialogsKt.displayMajorWhatsNewDialog(getContext());
             return true;
         });
     }
