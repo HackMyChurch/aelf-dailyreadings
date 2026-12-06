@@ -1,5 +1,6 @@
 package co.epitre.aelf_lectures.bible.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -14,6 +15,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -97,23 +101,31 @@ fun BibleBookmarksScreen(
     CompositionLocalProvider(LocalRippleConfiguration provides rippleConfiguration) {
         Surface(color = bgColor, modifier = modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    if (bookmarks.isEmpty()) {
+                Crossfade(
+                    targetState = bookmarks.isEmpty(),
+                    animationSpec = tween(durationMillis = 300),
+                    label = "bookmarksEmptyCrossfade",
+                    modifier = Modifier.fillMaxSize()
+                ) { isEmpty ->
+                    if (isEmpty) {
                         BookmarksHint()
                     } else {
-                        BookmarkHeader(
-                            filterLabel = filterLabel,
-                            sortOrder = sortOrder,
-                            onOpenFilter = { isFilterSheetVisible = true },
-                            onSortChanged = { sortOrder = it }
-                        )
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            BookmarkHeader(
+                                filterLabel = filterLabel,
+                                sortOrder = sortOrder,
+                                onOpenFilter = { isFilterSheetVisible = true },
+                                onSortChanged = { sortOrder = it }
+                            )
 
-                        HorizontalDivider(color = dividerColor, thickness = 1.dp)
+                            HorizontalDivider(color = dividerColor, thickness = 1.dp)
 
-                        BookmarksList(
-                            bookmarks = filteredBookmarks,
-                            onItemClick = onItemClick
-                        )
+                            BookmarksList(
+                                bookmarks = filteredBookmarks,
+                                onItemClick = onItemClick,
+                                onDelete = { actualRepository.deleteBookmark(it.id) }
+                            )
+                        }
                     }
                 }
 
@@ -292,6 +304,7 @@ private fun BookmarkSortBar(
 private fun BookmarksList(
     bookmarks: List<BibleBookmark>,
     onItemClick: (String) -> Unit,
+    onDelete: (BibleBookmark) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState()
 ) {
@@ -311,14 +324,19 @@ private fun BookmarksList(
             items = bookmarks,
             key = { it.id }
         ) { bookmark ->
-            BookmarkItem(
-                bookmark = bookmark,
-                onClick = {
-                    val link = "https://www.aelf.org/bible/${bookmark.bookRef}/${bookmark.chapterRef}?bookmark=${URLEncoder.encode(bookmark.id, "UTF-8")}"
-                    onItemClick(link)
-                }
-            )
-            HorizontalDivider(color = dividerColor, thickness = 1.dp)
+            Column(
+                modifier = Modifier.animateItem()
+            ) {
+                BookmarkItem(
+                    bookmark = bookmark,
+                    onClick = {
+                        val link = "https://www.aelf.org/bible/${bookmark.bookRef}/${bookmark.chapterRef}?bookmark=${URLEncoder.encode(bookmark.id, "UTF-8")}"
+                        onItemClick(link)
+                    },
+                    onDelete = { onDelete(bookmark) }
+                )
+                HorizontalDivider(color = dividerColor, thickness = 1.dp)
+            }
         }
     }
 }
@@ -381,6 +399,7 @@ private fun BookmarksHint(
 private fun BookmarkItem(
     bookmark: BibleBookmark,
     onClick: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val lectureBgColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
@@ -414,6 +433,8 @@ private fun BookmarkItem(
 
     val sanitizedText = sanitizeText(bookmark.exact)
 
+    var menuExpanded by remember { mutableStateOf(false) }
+
     Surface(
         onClick = onClick,
         color = lectureBgColor,
@@ -421,33 +442,74 @@ private fun BookmarkItem(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(vertical = 12.dp, horizontal = 16.dp)
         ) {
+            // Title row: bookmark icon + title + 3-dot menu on the right
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = title,
-                    color = accentColor,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Normal,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = reference,
-                    color = textColor,
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.End
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Bookmark,
+                        contentDescription = null,
+                        tint = accentColor,
+                        // Nudge left so the glyph's visual edge aligns with the reference/quote below
+                        modifier = Modifier
+                            .size(18.dp)
+                            .offset(x = (-2).dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = title,
+                        color = accentColor,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Normal
+                    )
+                }
+
+                Box {
+                    IconButton(
+                        onClick = { menuExpanded = true },
+                        modifier = Modifier
+                            .size(24.dp)
+                            .offset(x = (4).dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = "Actions",
+                            tint = textColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        BookmarkMenuAction("Supprimer") {
+                            menuExpanded = false
+                            onDelete()
+                        }
+                    }
+                }
             }
 
+            // Reference row
+            Text(
+                text = reference,
+                color = textColor,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+
             if (sanitizedText.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = middleEllipsis(sanitizedText),
+                    text = sanitizedText,
                     color = textColor,
                     fontSize = 14.sp
                 )
@@ -456,30 +518,18 @@ private fun BookmarkItem(
     }
 }
 
+@Composable
+private fun BookmarkMenuAction(label: String, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        onClick = onClick
+    )
+}
+
 private fun sanitizeText(text: String): String {
     return text.replace(Regex("""[\r\n]+"""), " ")
         .replace(Regex("""\s+"""), " ")
         .trim()
-}
-
-private fun middleEllipsis(text: String, maxLen: Int = 140): String {
-    if (text.length <= maxLen) return text
-    val targetHalf = (maxLen - 7) / 2
-
-    var leftIdx = text.lastIndexOf(' ', targetHalf)
-    if (leftIdx < targetHalf / 2) {
-        leftIdx = targetHalf
-    }
-    val start = text.take(leftIdx).trimEnd()
-
-    val rightTarget = text.length - targetHalf
-    var rightIdx = text.indexOf(' ', rightTarget)
-    if (rightIdx == -1 || rightIdx > rightTarget + targetHalf) {
-        rightIdx = rightTarget
-    }
-    val end = text.substring(rightIdx).trimStart()
-
-    return "$start (...) $end"
 }
 
 @Preview(showBackground = true, device = "id:pixel_8")
