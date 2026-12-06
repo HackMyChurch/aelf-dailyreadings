@@ -14,6 +14,18 @@ data class BibleBookmark(
     val exact: String,
     val prefix: String = "",
     val suffix: String = "",
+    /**
+     * Key of the [BibleBookmarkColor] selected by the user. Empty means "default" (yellow),
+     * which keeps old rows rendering with the historical yellow highlight.
+     */
+    val colorKey: String = BibleBookmarkColor.DEFAULT.key,
+    /**
+     * Custom title chosen by the user. When empty, the automatic title
+     * ("BookName, ChapterName") is displayed instead.
+     */
+    val title: String = "",
+    /** Custom note added by the user. When empty, nothing is displayed. */
+    val note: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
 ) {
@@ -35,6 +47,9 @@ data class BibleBookmark(
             put("chapterRef", chapterRef)
             put("range", rangeObj)
             put("textQuote", textQuoteObj)
+            put("colorKey", colorKey)
+            put("title", title)
+            put("note", note)
             put("createdAt", createdAt)
             put("updatedAt", updatedAt)
         }
@@ -94,6 +109,9 @@ data class BibleBookmark(
                 exact = exact,
                 prefix = prefix,
                 suffix = suffix,
+                colorKey = json.optString("colorKey", BibleBookmarkColor.DEFAULT.key),
+                title = json.optString("title", ""),
+                note = json.optString("note", ""),
                 createdAt = createdAt,
                 updatedAt = updatedAt
             )
