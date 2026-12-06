@@ -1,6 +1,7 @@
 package co.epitre.aelf_lectures.bible.bookmark
 
 import co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmark
+import co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmarkColor
 import co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmarkRepository
 import org.json.JSONObject
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -22,6 +23,9 @@ class BibleBookmarkTest {
             exact = "Au commencement, Dieu créa le ciel et la terre.",
             prefix = "Text before ",
             suffix = " text after",
+            colorKey = "blue",
+            title = "Mon passage préféré",
+            note = "À relire avant la liturgie.",
             createdAt = 1000000L,
             updatedAt = 2000000L
         )
@@ -39,8 +43,56 @@ class BibleBookmarkTest {
         assertEquals(original.exact, restored.exact)
         assertEquals(original.prefix, restored.prefix)
         assertEquals(original.suffix, restored.suffix)
+        assertEquals(original.colorKey, restored.colorKey)
+        assertEquals(original.title, restored.title)
+        assertEquals(original.note, restored.note)
         assertEquals(original.createdAt, restored.createdAt)
         assertEquals(original.updatedAt, restored.updatedAt)
+    }
+
+    @Test
+    fun testCustomizationDefaults() {
+        // New fields should default to: yellow color, empty title, empty note.
+        val bookmark = BibleBookmark(
+            bookRef = "Ps",
+            chapterRef = "23",
+            startVerse = 1,
+            startOffset = 0,
+            endVerse = 1,
+            endOffset = 10,
+            exact = "Le Seigneur est mon berger"
+        )
+
+        assertEquals(BibleBookmarkColor.DEFAULT.key, bookmark.colorKey)
+        assertEquals("", bookmark.title)
+        assertEquals("", bookmark.note)
+        assertEquals(BibleBookmarkColor.YELLOW, BibleBookmarkColor.fromKey(bookmark.colorKey))
+    }
+
+    @Test
+    fun testColorKeyFallbackWhenMissingOrUnknown() {
+        // Missing colorKey -> default (yellow).
+        val noColor = BibleBookmark.fromJsonString(
+            """
+            {
+              "id": "b1",
+              "bookRef": "Ex",
+              "chapterRef": "3",
+              "range": { "startVerse": 1, "startOffset": 0, "endVerse": 1, "endOffset": 5 },
+              "textQuote": { "exact": "Le buisson", "prefix": "", "suffix": "" }
+            }
+        """.trimIndent()
+        )
+        assertEquals(BibleBookmarkColor.DEFAULT.key, noColor.colorKey)
+
+        // Unknown colorKey -> default (yellow).
+        assertEquals(BibleBookmarkColor.DEFAULT, BibleBookmarkColor.fromKey("neon"))
+        assertEquals(BibleBookmarkColor.DEFAULT, BibleBookmarkColor.fromKey(null))
+        assertEquals(BibleBookmarkColor.DEFAULT, BibleBookmarkColor.fromKey(""))
+
+        // Known key, case-insensitive.
+        assertEquals(BibleBookmarkColor.BLUE, BibleBookmarkColor.fromKey("blue"))
+        assertEquals(BibleBookmarkColor.BLUE, BibleBookmarkColor.fromKey("Blue"))
     }
 
     @Test

@@ -14,7 +14,7 @@ class BibleBookmarkHelper(context: Context) : SQLiteOpenHelper(
 ) {
     companion object {
         const val DB_NAME = "bible_bookmarks.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
 
         const val TABLE_BOOKMARKS = "bible_bookmarks"
 
@@ -28,10 +28,13 @@ class BibleBookmarkHelper(context: Context) : SQLiteOpenHelper(
         const val COL_EXACT = "exact"
         const val COL_PREFIX = "prefix"
         const val COL_SUFFIX = "suffix"
+        const val COL_COLOR_KEY = "color_key"
+        const val COL_TITLE = "title"
+        const val COL_NOTE = "note"
         const val COL_CREATED_AT = "created_at"
         const val COL_UPDATED_AT = "updated_at"
 
-        private const val CREATE_TABLE_BOOKMARKS = """
+        private val CREATE_TABLE_BOOKMARKS = """
             CREATE TABLE IF NOT EXISTS `$TABLE_BOOKMARKS` (
                 `$COL_ID` TEXT PRIMARY KEY NOT NULL,
                 `$COL_BOOK_REF` TEXT NOT NULL,
@@ -43,6 +46,9 @@ class BibleBookmarkHelper(context: Context) : SQLiteOpenHelper(
                 `$COL_EXACT` TEXT NOT NULL,
                 `$COL_PREFIX` TEXT NOT NULL DEFAULT '',
                 `$COL_SUFFIX` TEXT NOT NULL DEFAULT '',
+                `$COL_COLOR_KEY` TEXT NOT NULL DEFAULT '${BibleBookmarkColor.DEFAULT.key}',
+                `$COL_TITLE` TEXT NOT NULL DEFAULT '',
+                `$COL_NOTE` TEXT NOT NULL DEFAULT '',
                 `$COL_CREATED_AT` INTEGER NOT NULL,
                 `$COL_UPDATED_AT` INTEGER NOT NULL
             );
@@ -60,7 +66,21 @@ class BibleBookmarkHelper(context: Context) : SQLiteOpenHelper(
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Handle database migrations here when DB_VERSION is incremented
+        if (oldVersion < 2) {
+            // v2: user customization of bookmarks (color, title, note).
+            // Non-destructive: adds columns in place so existing rows are preserved.
+            db.execSQL(
+                "ALTER TABLE `$TABLE_BOOKMARKS` ADD COLUMN `$COL_COLOR_KEY` " +
+                        "TEXT NOT NULL DEFAULT '${BibleBookmarkColor.DEFAULT.key}';"
+            )
+            db.execSQL(
+                "ALTER TABLE `$TABLE_BOOKMARKS` ADD COLUMN `$COL_TITLE` TEXT NOT NULL DEFAULT '';"
+            )
+            db.execSQL(
+                "ALTER TABLE `$TABLE_BOOKMARKS` ADD COLUMN `$COL_NOTE` TEXT NOT NULL DEFAULT '';"
+            )
+        }
+        // Add further migrations here as DB_VERSION is incremented
     }
 
     fun insertOrReplace(bookmark: BibleBookmark): Long {
@@ -76,6 +96,9 @@ class BibleBookmarkHelper(context: Context) : SQLiteOpenHelper(
             put(COL_EXACT, bookmark.exact)
             put(COL_PREFIX, bookmark.prefix)
             put(COL_SUFFIX, bookmark.suffix)
+            put(COL_COLOR_KEY, bookmark.colorKey)
+            put(COL_TITLE, bookmark.title)
+            put(COL_NOTE, bookmark.note)
             put(COL_CREATED_AT, bookmark.createdAt)
             put(COL_UPDATED_AT, bookmark.updatedAt)
         }
@@ -167,6 +190,10 @@ class BibleBookmarkHelper(context: Context) : SQLiteOpenHelper(
             exact = cursor.getString(cursor.getColumnIndexOrThrow(COL_EXACT)),
             prefix = cursor.getString(cursor.getColumnIndexOrThrow(COL_PREFIX)),
             suffix = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUFFIX)),
+            colorKey = cursor.getString(cursor.getColumnIndexOrThrow(COL_COLOR_KEY))
+                ?: BibleBookmarkColor.DEFAULT.key,
+            title = cursor.getString(cursor.getColumnIndexOrThrow(COL_TITLE)) ?: "",
+            note = cursor.getString(cursor.getColumnIndexOrThrow(COL_NOTE)) ?: "",
             createdAt = cursor.getLong(cursor.getColumnIndexOrThrow(COL_CREATED_AT)),
             updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow(COL_UPDATED_AT))
         )
