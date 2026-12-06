@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +40,7 @@ import co.epitre.aelf_lectures.bible.BibleTreeRepository
 import co.epitre.aelf_lectures.bible.computeFilterResult
 import co.epitre.aelf_lectures.bible.data.bible.BibleBookList
 import co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmark
+import co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmarkColor
 import co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmarkRepository
 import co.epitre.aelf_lectures.bible.data.bookmark.MockBibleBookmarkRepository
 import co.epitre.aelf_lectures.bible.data.bookmark.SortOrder
@@ -405,6 +407,7 @@ private fun BookmarkItem(
     val lectureBgColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
     val accentColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
     val textColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)
+    val mutedTextColor = (if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)).copy(alpha = 0.7f)
 
     val bookEntry = BibleBookList.getInstance().findBookEntry(bookmark.bookRef)
     val bookName = bookEntry?.bookName ?: bookmark.bookRef
@@ -415,7 +418,8 @@ private fun BookmarkItem(
     }
     val chapterName = chapterObj?.chapterName ?: "Chapitre ${bookmark.chapterRef}"
 
-    val title = "$bookName, $chapterName"
+    // Custom title (when set) replaces the computed "bookName, chapterName"
+    val title = bookmark.title.ifBlank { "$bookName, $chapterName" }
 
     val reference = buildString {
         append("${bookmark.bookRef} ${bookmark.chapterRef}")
@@ -432,6 +436,9 @@ private fun BookmarkItem(
     }
 
     val sanitizedText = sanitizeText(bookmark.exact)
+    val bookmarkTint = remember(bookmark.colorKey) {
+        hexToComposeColor(BibleBookmarkColor.fromKey(bookmark.colorKey).hex)
+    }
 
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -457,7 +464,7 @@ private fun BookmarkItem(
                     Icon(
                         imageVector = Icons.Filled.Bookmark,
                         contentDescription = null,
-                        tint = accentColor,
+                        tint = bookmarkTint,
                         // Nudge left so the glyph's visual edge aligns with the reference/quote below
                         modifier = Modifier
                             .size(18.dp)
@@ -514,6 +521,18 @@ private fun BookmarkItem(
                     fontSize = 14.sp
                 )
             }
+
+            // Optional note below the passage: italic, muted
+            if (bookmark.note.isNotBlank()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = bookmark.note,
+                    color = mutedTextColor,
+                    fontSize = 13.sp,
+                    fontStyle = FontStyle.Italic,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+            }
         }
     }
 }
@@ -530,6 +549,11 @@ private fun sanitizeText(text: String): String {
     return text.replace(Regex("""[\r\n]+"""), " ")
         .replace(Regex("""\s+"""), " ")
         .trim()
+}
+
+private fun hexToComposeColor(hex: String): Color {
+    val rgb = hex.removePrefix("#").toLong(16)
+    return if (rgb in 0L..0xFFFFFFL) Color(0xFF000000L or rgb) else Color.Yellow
 }
 
 @Preview(showBackground = true, device = "id:pixel_8")
