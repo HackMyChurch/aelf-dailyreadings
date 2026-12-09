@@ -12,28 +12,27 @@
     function log(msg) {}
 
     /**
-     * Standard bookmark highlight colors offered to the user.
-     * The palette mirrors the native BibleBookmarkColor enum; keys must match.
+     * Valid bookmark highlight color keys. Each maps to a CSS class
+     * (.aelf-bm-{key}) defined in the active theme stylesheet, so the actual
+     * highlight color for the current theme is resolved purely by CSS.
      */
-    var BOOKMARK_COLORS = {
-        yellow: { hex: '#FFE066', rgb: '255, 224, 102' },
-        green:  { hex: '#B6E6B6', rgb: '182, 230, 182' },
-        blue:   { hex: '#B3D4FC', rgb: '179, 212, 252' },
-        pink:   { hex: '#FFC9DE', rgb: '255, 201, 222' },
-        orange: { hex: '#FFD6A5', rgb: '255, 214, 165' },
-        purple: { hex: '#DCC9F5', rgb: '220, 201, 245' },
-        red:    { hex: '#FFB4B4', rgb: '255, 180, 180' }
+    var BOOKMARK_COLOR_KEYS = {
+        yellow: true,
+        orange: true,
+        pink: true,
+        purple: true,
+        blue: true,
+        green: true
     };
-    var DEFAULT_BOOKMARK_COLOR = BOOKMARK_COLORS.yellow;
 
     /**
-     * Resolves a bookmark's selected color to { hex, rgb } for the CSS custom
-     * properties consumed by mark.aelf-bookmark. Falls back to the default
-     * (yellow) when the color is missing or unknown.
+     * Resolves a bookmark's selected color to a normalized color key, falling
+     * back to "yellow" when the color is missing or unknown. Used to build the
+     * .aelf-bm-{key} class on the <mark> element.
      */
-    function getBookmarkColor(bm) {
+    function getBookmarkColorKey(bm) {
         var key = (bm && bm.colorKey) ? String(bm.colorKey).toLowerCase() : null;
-        return (key && BOOKMARK_COLORS[key]) || DEFAULT_BOOKMARK_COLOR;
+        return (key && BOOKMARK_COLOR_KEYS[key]) ? key : 'yellow';
     }
 
     /**
@@ -405,7 +404,8 @@
         var nodes = getTextNodesBetween(range);
         if (nodes.length === 0) return;
 
-        var color = getBookmarkColor(activeBookmarksMap[bookmarkId]);
+        var colorKey = getBookmarkColorKey(activeBookmarksMap[bookmarkId]);
+        var colorClass = 'aelf-bookmark aelf-bm-' + colorKey;
 
         for (var i = 0; i < nodes.length; i++) {
             var node = nodes[i];
@@ -424,10 +424,8 @@
             }
 
             var mark = document.createElement('mark');
-            mark.className = 'aelf-bookmark';
+            mark.className = colorClass;
             mark.dataset.bookmarkId = bookmarkId;
-            mark.style.setProperty('--aelf-bookmark-bg', color.hex);
-            mark.style.setProperty('--aelf-bookmark-bg-rgb', color.rgb);
 
             targetNode.parentNode.insertBefore(mark, targetNode);
             mark.appendChild(targetNode);

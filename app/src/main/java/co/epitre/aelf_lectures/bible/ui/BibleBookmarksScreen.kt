@@ -435,9 +435,10 @@ private fun BookmarkItem(
         }
     }
 
+    val isDark = isSystemInDarkTheme()
     val sanitizedText = sanitizeText(bookmark.exact)
-    val bookmarkTint = remember(bookmark.colorKey) {
-        hexToComposeColor(BibleBookmarkColor.fromKey(bookmark.colorKey).hex)
+    val bookmarkTint = remember(bookmark.colorKey, isDark) {
+        hexToComposeColor(BibleBookmarkColor.fromKey(bookmark.colorKey).iconHex(isDark))
     }
 
     var menuExpanded by remember { mutableStateOf(false) }
@@ -563,4 +564,59 @@ private fun BibleBookmarksScreenPreview() {
         onItemClick = {},
         repository = MockBibleBookmarkRepository()
     )
+}
+
+@Preview(showBackground = true, name = "Light: icons + highlights", device = "id:pixel_8")
+@Composable
+private fun BookmarkContrastLightPreview() {
+    BookmarkContrastPreview(false)
+}
+
+@Preview(showBackground = true, name = "Dark: icons + highlights", device = "id:pixel_8")
+@Composable
+private fun BookmarkContrastDarkPreview() {
+    BookmarkContrastPreview(true)
+}
+
+/**
+ * Diagnostic preview: renders every bookmark color as an icon and a highlight
+ * swatch, in the requested theme, so the tint and highlight contrast can be
+ * judged visually.
+ */
+@Composable
+private fun BookmarkContrastPreview(isDark: Boolean) {
+    val bg = if (isDark) Color(0xFF1D1E23) else Color(0xFFEFE3CE)
+    val text = if (isDark) Color(0xFFF8F7FA) else Color(0xFF5D451A)
+    Surface(color = bg, modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(if (isDark) "DARK" else "LIGHT", color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            BibleBookmarkColor.ALL.forEach { c ->
+                val iconColor = hexToComposeColor(c.iconHex(isDark))
+                val hlColor = hexToComposeColor(c.highlightHex(isDark))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Bookmark,
+                        contentDescription = null,
+                        tint = iconColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(c.label, color = text, fontSize = 13.sp, modifier = Modifier.width(72.dp))
+                    Spacer(modifier = Modifier.weight(1f))
+                    Box(
+                        modifier = Modifier
+                            .background(hlColor, RectangleShape)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text("Au commencement était la Parole…", color = text, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+    }
 }
