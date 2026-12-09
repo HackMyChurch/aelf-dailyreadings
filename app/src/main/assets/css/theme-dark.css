@@ -59,12 +59,37 @@ mark {
 }
 
 :root {
-    --aelf-bookmark-bg: #665200;
-    --aelf-bookmark-bg-rgb: 102, 82, 0;
+    --aelf-bookmark-bg: #4A4119;
+    --aelf-bookmark-bg-rgb: 74, 65, 25;
 }
 
 /* Bookmark / Highlight styling */
 mark.aelf-bookmark {
     background-color: var(--aelf-bookmark-bg);
-    color: #f8f7fa;
+    color: #F8F7FA;
+}
+
+mark.aelf-bookmark.aelf-bm-yellow {
+    background-color: #4A4119;
+    --aelf-bookmark-bg-rgb: 74, 65, 25;
+}
+mark.aelf-bookmark.aelf-bm-green {
+    background-color: #1D422A;
+    --aelf-bookmark-bg-rgb: 29, 66, 42;
+}
+mark.aelf-bookmark.aelf-bm-blue {
+    background-color: #1C3954;
+    --aelf-bookmark-bg-rgb: 28, 57, 84;
+}
+mark.aelf-bookmark.aelf-bm-pink {
+    background-color: #4D2236;
+    --aelf-bookmark-bg-rgb: 77, 34, 54;
+}
+mark.aelf-bookmark.aelf-bm-purple {
+    background-color: #362652;
+    --aelf-bookmark-bg-rgb: 54, 38, 82;
+}
+mark.aelf-bookmark.aelf-bm-orange {
+    background-color: #4F2D1A;
+    --aelf-bookmark-bg-rgb: 79, 45, 26;
 }

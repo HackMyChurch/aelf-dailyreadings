@@ -3,22 +3,41 @@ package co.epitre.aelf_lectures.bible.data.bookmark
 /**
  * The standard set of bookmark highlight colors offered to the user.
  *
- * A bookmark stores only its [key]; the [hex] value is what the WebView / UI
- * applies as the highlight background. [YELLOW] is the default and matches the
- * historical hard-coded highlight color (`#FFE066`).
+ * A bookmark stores only its [key]. Each color carries two values per theme:
+ * - a **highlight** hex, painted behind the bookmarked text in the WebView; and
+ * - an **icon** hex, used to tint the bookmark glyph in the list.
+ *
+ * The two themes need different values. In light mode the highlight is a pastel
+ * (dark text on top) and the icon is a dark, saturated hue so it reads on the
+ * cream background. In dark mode the highlight is a darker tone (light text on
+ * top, lower luminance) and the icon is a light pastel so it reads on the dark
+ * background.
+ *
+ * NOTE: the highlight hexes must stay in sync with the `.aelf-bm-{key}` rules
+ * in `assets/css/theme-light.css` / `theme-dark.css`, which drive the actual
+ * WebView highlight. The icon hexes are Compose-only. [YELLOW] is the default and matches the historical highlight
+ * (`#FFE066` in light mode).
  */
 enum class BibleBookmarkColor(
     val key: String,
     val label: String,
-    val hex: String,
+    val lightHighlightHex: String,
+    val lightIconHex: String,
+    val darkHighlightHex: String,
+    val darkIconHex: String,
 ) {
-    YELLOW("yellow", "Jaune", "#FFE066"),
-    GREEN("green", "Vert", "#B6E6B6"),
-    BLUE("blue", "Bleu", "#B3D4FC"),
-    PINK("pink", "Rose", "#FFC9DE"),
-    ORANGE("orange", "Orange", "#FFD6A5"),
-    PURPLE("purple", "Violet", "#DCC9F5"),
-    RED("red", "Rouge", "#FFB4B4");
+    YELLOW("yellow", "Jaune", "#F6E06E", "#D4A000", "#4A4119", "#FDE047"),
+    ORANGE("orange", "Orange", "#F7C59F", "#D84315", "#4F2D1A", "#FB923C"),
+    PINK("pink", "Rose", "#F5B8CE", "#C2185B", "#4D2236", "#F472B6"),
+    PURPLE("purple", "Violet", "#D3C0F5", "#6A1B9A", "#362652", "#C084FC"),
+    BLUE("blue", "Bleu", "#B3D9F7", "#1565C0", "#1C3954", "#7DD3FC"),
+    GREEN("green", "Vert", "#B8E2B8", "#2E7D32", "#1D422A", "#6EE7B7");
+
+    /** Highlight background hex for the WebView, per theme. */
+    fun highlightHex(isDark: Boolean): String = if (isDark) darkHighlightHex else lightHighlightHex
+
+    /** Icon tint hex for the list glyph, per theme. */
+    fun iconHex(isDark: Boolean): String = if (isDark) darkIconHex else lightIconHex
 
     companion object {
         /** Default color for new bookmarks (matches the legacy yellow highlight). */
