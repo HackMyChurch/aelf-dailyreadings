@@ -148,8 +148,6 @@ fun BibleBookmarksScreen(
                     ModalBottomSheet(
                         onDismissRequest = { isFilterSheetVisible = false },
                         sheetState = sheetState,
-                        containerColor = bgColor,
-                        scrimColor = Color.Black.copy(alpha = 0.5f),
                         dragHandle = { }
                     ) {
                         BibleBookFilterSheet(
@@ -180,8 +178,6 @@ fun BibleBookmarksScreen(
                             editingBookmark = null
                         },
                         sheetState = sheetState,
-                        containerColor = bgColor,
-                        scrimColor = Color.Black.copy(alpha = 0.5f),
                         dragHandle = { }
                     ) {
                         BookmarkEditSheet(
@@ -780,7 +776,7 @@ private fun BookmarkEditSheet(
                 Button(
                     onClick = { onSave(buildUpdated()) },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = bgColor)
+                    colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                 ) {
                     Text(text = "Enregistrer", fontSize = 16.sp)
                 }
@@ -894,8 +890,7 @@ private fun BookmarkEditSheetDarkPreview() {
 
 @Composable
 private fun BookmarkEditSheetPreview(isDark: Boolean) {
-    val bgColor = if (isDark) Color(0xFF1D1E23) else Color(0xFFEFE3CE)
-    Surface(color = bgColor, modifier = Modifier.fillMaxSize()) {
+    Surface(modifier = Modifier.fillMaxSize()) {
         BookmarkEditSheet(
             bookmark = sampleBookmark(),
             onLiveChange = { },

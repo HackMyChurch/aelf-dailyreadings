@@ -550,8 +550,6 @@ fun BibleSearchScreen(
                         ModalBottomSheet(
                             onDismissRequest = { handleDismissFilter() },
                             sheetState = sheetState,
-                            containerColor = bgColor,
-                            scrimColor = Color.Black.copy(alpha = 0.5f),
                             dragHandle = { }
                         ) {
                             BibleBookFilterSheet(
