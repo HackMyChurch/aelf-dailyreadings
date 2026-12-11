@@ -191,15 +191,6 @@ mark.aelf-bookmark {
 
 @keyframes aelf-bookmark-flash {
     0% {
-        background-color: rgba(var(--aelf-bookmark-bg-rgb, 255, 224, 102), 1);
-    }
-    25% {
-        background-color: rgba(var(--aelf-bookmark-bg-rgb, 255, 224, 102), 0.15);
-    }
-    50% {
-        background-color: rgba(var(--aelf-bookmark-bg-rgb, 255, 224, 102), 1);
-    }
-    75% {
         background-color: rgba(var(--aelf-bookmark-bg-rgb, 255, 224, 102), 0.15);
     }
     100% {
@@ -208,5 +199,5 @@ mark.aelf-bookmark {
 }
 
 mark.aelf-bookmark.flash {
-    animation: aelf-bookmark-flash 3s ease-in-out;
+    animation: aelf-bookmark-flash 1s ease-in-out;
 }
