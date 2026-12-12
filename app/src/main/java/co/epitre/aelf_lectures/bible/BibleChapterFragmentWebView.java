@@ -1,5 +1,21 @@
 package co.epitre.aelf_lectures.bible;
 
+// ============================================================================
+// LEGACY / REFERENCE IMPLEMENTATION — DO NOT WIRE INTO THE PAGER.
+//
+// This is the original WebView-based Bible chapter fragment, kept verbatim as
+// reference material for the features that will be ported to Compose in a later
+// iteration:
+//   - pinch-to-zoom            (ReadingPinchToZoomListener)
+//   - auto verse highlight on incoming link   (ARG_REFERENCE / chapter.js)
+//   - automatic keyword underline from search  (ARG_HIGHLIGHT / mark.js)
+//   - bookmark feature         (BibleBookmarkWebBridge + js/bookmarks.js + ActionMode)
+//
+// The active chapter fragment is now `BibleChapterFragment` (Compose). This
+// class is intentionally left compilable but unreferenced so the JS/bridge/
+// ActionMode logic above remains available while porting those features.
+// ============================================================================
+
 import android.os.Bundle;
 import android.util.Log;
 import android.view.ActionMode;
@@ -24,8 +40,8 @@ import co.epitre.aelf_lectures.components.AelfWebView;
 import co.epitre.aelf_lectures.components.ReadingFragment;
 
 
-public class BibleChapterFragment extends ReadingFragment implements AelfWebView.ContextMenuListener {
-    private static final String TAG = "BibleChapterFragment";
+public class BibleChapterFragmentWebView extends ReadingFragment implements AelfWebView.ContextMenuListener {
+    private static final String TAG = "BibleChapterFragmentWebView";
 
     /**
      * The fragment arguments

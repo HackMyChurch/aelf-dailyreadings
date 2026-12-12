@@ -65,6 +65,12 @@
                 android:resource="@xml/shortcuts" />
 
         </activity>
+        <!-- Spike: Compose bookmark selection/restore validation. Temporary. -->
+        <activity
+            android:name="co.epitre.aelf_lectures.bible.ui.ComposeBookmarkSpikeActivity"
+            android:exported="true"
+            android:label="Compose Bookmark Spike"
+            android:configChanges="orientation|screenSize|uiMode" />
         <activity
             android:name="co.epitre.aelf_lectures.settings.SettingsActivity"
             android:exported="true"

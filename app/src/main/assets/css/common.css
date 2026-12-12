@@ -177,27 +177,3 @@ mark {
 html.target-pending body {
     visibility: hidden;
 }
-
-/* Bookmark / Highlight styling */
-mark.aelf-bookmark {
-    background-color: var(--aelf-bookmark-bg, #FFE066);
-    color: inherit;
-    font-weight: normal;
-    text-decoration: none;
-    border-radius: 2px;
-    padding: 1px 0;
-    cursor: pointer;
-}
-
-@keyframes aelf-bookmark-flash {
-    0% {
-        background-color: rgba(var(--aelf-bookmark-bg-rgb, 255, 224, 102), 0.15);
-    }
-    100% {
-        background-color: rgba(var(--aelf-bookmark-bg-rgb, 255, 224, 102), 1);
-    }
-}
-
-mark.aelf-bookmark.flash {
-    animation: aelf-bookmark-flash 1s ease-in-out;
-}
