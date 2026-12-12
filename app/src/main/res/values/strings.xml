@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE resources [
     <!ENTITY app_name    "AELF">
-    <!ENTITY app_version "2.11.3">
+    <!ENTITY app_version "2.11.4">
     <!ENTITY app_support "support@epitre.co">
 ]>
 <resources>
@@ -81,9 +81,7 @@
     <!-- Minor changelog: changes since the last major release (versions > changelog_major_breakpoint) -->
     <string name="dialog_whats_new_minor_content">Merci d\'avoir mis à jour \"&app_name;\" !
         \n
-        \nCette version apporte de nombreux petits ajustements, particulièrement autour des "signets"
-        dans la Bible. Notamment, les signets peuvent maintenant être créés dans le prologue de Ben
-        Sira ainsi que sur des versets non numérotés.
+        \n✍️ Il est maintenant possible de choisir une couleur et d\'ajouter une note aux signets.
     </string>
 
 	<!-- Buttons -->
