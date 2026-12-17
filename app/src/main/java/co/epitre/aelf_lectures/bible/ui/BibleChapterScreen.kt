@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.rememberScrollState
@@ -40,7 +43,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -102,6 +107,7 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * See [BibleChapterFragmentWebView] (legacy WebView reference) for the deferred features.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BibleChapterScreen(
     chapter: ChapterContent,
@@ -170,18 +176,46 @@ fun BibleChapterScreen(
                 }
                 if (sel != null) {
                     val quote = textQuoteForSelection(sel, spans, verses)
-                    val bookmark = BibleBookmark(
-                        id = editingBookmarkId ?: java.util.UUID.randomUUID().toString(),
-                        bookRef = bookRef,
-                        chapterRef = chapterRef,
-                        startVerse = verseNumberOf(verses[sel.startVerseIndex]),
-                        startOffset = sel.startOffset,
-                        endVerse = verseNumberOf(verses[sel.endVerseIndex]),
-                        endOffset = sel.endOffset,
-                        exact = quote.exact,
-                        prefix = quote.prefix,
-                        suffix = quote.suffix,
-                    )
+                    val existingId = editingBookmarkId
+                    // Update the existing bookmark in place (keep its annotation fields),
+                    // or create a new one.
+                    val bookmark = if (existingId != null) {
+                        val existing = bookmarks.firstOrNull { it.id == existingId }
+                        existing?.copy(
+                            startVerse = verseNumberOf(verses[sel.startVerseIndex]),
+                            startOffset = sel.startOffset,
+                            endVerse = verseNumberOf(verses[sel.endVerseIndex]),
+                            endOffset = sel.endOffset,
+                            exact = quote.exact,
+                            prefix = quote.prefix,
+                            suffix = quote.suffix,
+                            updatedAt = System.currentTimeMillis(),
+                        ) ?: BibleBookmark(
+                            id = existingId,
+                            bookRef = bookRef,
+                            chapterRef = chapterRef,
+                            startVerse = verseNumberOf(verses[sel.startVerseIndex]),
+                            startOffset = sel.startOffset,
+                            endVerse = verseNumberOf(verses[sel.endVerseIndex]),
+                            endOffset = sel.endOffset,
+                            exact = quote.exact,
+                            prefix = quote.prefix,
+                            suffix = quote.suffix,
+                        )
+                    } else {
+                        BibleBookmark(
+                            id = java.util.UUID.randomUUID().toString(),
+                            bookRef = bookRef,
+                            chapterRef = chapterRef,
+                            startVerse = verseNumberOf(verses[sel.startVerseIndex]),
+                            startOffset = sel.startOffset,
+                            endVerse = verseNumberOf(verses[sel.endVerseIndex]),
+                            endOffset = sel.endOffset,
+                            exact = quote.exact,
+                            prefix = quote.prefix,
+                            suffix = quote.suffix,
+                        )
+                    }
                     close()
                     selectionState.clear()
                     editingBookmarkId = null
@@ -207,11 +241,47 @@ fun BibleChapterScreen(
             }
         } else null
 
+    // The bookmark whose annotation sheet is open (color / title / note), or null.
+    var annotatingBookmarkId by remember { mutableStateOf<String?>(null) }
+    // Annotation edits held in memory while the sheet is open; committed to the
+    // repository on save, discarded on cancel/dismiss.
+    var annotatingBookmark by remember { mutableStateOf<BibleBookmark?>(null) }
+    // The selection range changed while the sheet was open; committed on save.
+    var pendingRangeChange by remember { mutableStateOf<VerseSelection?>(null) }
+
+    // Latest known state of the bookmark being annotated (kept in sync with the
+    // bookmarks list), so the sheet never edits a stale snapshot.
+    val storedAnnotatingBookmark = annotatingBookmarkId?.let { id ->
+        bookmarks.firstOrNull { it.id == id }
+    }
+    // The bookmark shown in the sheet: in-memory edits if any, else the stored one.
+    val sheetBookmark = annotatingBookmark ?: storedAnnotatingBookmark
+
+    // Seed the in-memory annotation state when the sheet opens.
+    LaunchedEffect(annotatingBookmarkId) {
+        annotatingBookmark = storedAnnotatingBookmark
+        pendingRangeChange = null
+    }
+
+    /**
+     * Opens the annotation sheet for the bookmark currently being edited.
+     * Only available in edit mode ([editingBookmarkId] set), alongside the
+     * "Enregistrer" / "Supprimer" entries.
+     */
+    val annotateBookmark: (TextContextMenuSession.() -> Unit)? =
+        if (editingBookmarkId != null) {
+            {
+                close()
+                annotatingBookmarkId = editingBookmarkId
+            }
+        } else null
+
     // The save button's label depends on whether we're editing an existing
     // bookmark (→ "Enregistrer") or creating a new one (→ "Ajouter un signet").
     val saveBookmarkLabel = if (editingBookmarkId != null)
         stringResource(R.string.action_bookmark_save)
     else stringResource(R.string.action_bookmark_add)
+    val annotateBookmarkLabel = stringResource(R.string.action_bookmark_annotate)
     val deleteBookmarkLabel = stringResource(R.string.action_bookmark_delete)
 
     // The verse the reader is currently reading; tapping a verse moves the
@@ -274,7 +344,11 @@ fun BibleChapterScreen(
     }
 
     // In edit mode, tint the selection with the edited bookmark's colors; keep defaults otherwise.
-    val editingBookmark = editingBookmarkId?.let { id -> bookmarks.firstOrNull { it.id == id } }
+    // While the annotation sheet is open, the in-memory color takes precedence so
+    // swatch taps give immediate visual feedback (rolled back on cancel).
+    val editingBookmark = editingBookmarkId?.let { id ->
+        (sheetBookmark ?: bookmarks.firstOrNull { it.id == id })
+    }
     val defaultSelectionColors = LocalTextSelectionColors.current
     val selectionColors = remember(editingBookmark, nightMode, defaultSelectionColors) {
         val bookmarkColor = editingBookmark?.let { BibleBookmarkColor.fromKey(it.colorKey) }
@@ -413,6 +487,7 @@ fun BibleChapterScreen(
                         .filterTextContextMenuComponents { component ->
                             component.key === TextContextMenuKeys.CopyKey ||
                                 component.key === AddBookmarkKey ||
+                                (annotateBookmark != null && component.key === AnnotateBookmarkKey) ||
                                 (deleteBookmark != null && component.key === DeleteBookmarkKey)
                         }
                         .appendTextContextMenuComponents {
@@ -422,6 +497,14 @@ fun BibleChapterScreen(
                                     label = saveBookmarkLabel,
                                     leadingIcon = 0,
                                     onClick = saveBookmark,
+                                )
+                            }
+                            if (annotateBookmark != null) {
+                                item(
+                                    key = AnnotateBookmarkKey,
+                                    label = annotateBookmarkLabel,
+                                    leadingIcon = 0,
+                                    onClick = annotateBookmark,
                                 )
                             }
                             if (deleteBookmark != null) {
@@ -464,7 +547,12 @@ fun BibleChapterScreen(
                             textColor = text,
                             verseNumberColor = verseNumber,
                             metrics = m,
-                            bookmarks = bookmarks,
+                            // While the sheet is open, the in-memory bookmark (with
+                            // its live color) overrides the stored one so swatch
+                            // taps repaint the highlight immediately.
+                            bookmarks = sheetBookmark?.let { live ->
+                                bookmarks.map { if (it.id == live.id) live else it }
+                            } ?: bookmarks,
                             isDark = nightMode,
                             editingBookmarkId = editingBookmarkId,
                             onBookmarkHighlightTap = onBookmarkHighlightTap,
@@ -488,6 +576,96 @@ fun BibleChapterScreen(
                 }
                 }
             }
+        }
+    }
+
+    // Capture selection changes made while the sheet is open (the context menu
+    // is dismissed, so the reader can still drag the selection handles). Only
+    // records a change when the selection differs from the bookmark's stored
+    // range — the restored selection must not count as an edit.
+    val sheetOpen = annotatingBookmarkId != null
+    LaunchedEffect(sheetOpen, selectionState.selectedTexts) {
+        if (!sheetOpen || editingBookmarkId == null) return@LaunchedEffect
+        val spans = selectionState.selectedTexts.map { it.text }
+        if (spans.isEmpty()) return@LaunchedEffect
+        val sel = if (spans.size == 1) {
+            resolveSingleVerseSelection(selectionState, chapter.verses)
+                ?: mapSelectionToVerses(spans, chapter.verses)
+        } else {
+            mapSelectionToVerses(spans, chapter.verses)
+        } ?: return@LaunchedEffect
+        val stored = bookmarks.firstOrNull { it.id == editingBookmarkId } ?: return@LaunchedEffect
+        val storedSel = bookmarkToVerseSelection(stored, chapter.verses) ?: return@LaunchedEffect
+        if (sel == storedSel) return@LaunchedEffect
+        pendingRangeChange = sel
+    }
+
+    // Annotation sheet (color / title / note) for the bookmark being edited.
+    sheetBookmark?.let { bookmark ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val scope = rememberCoroutineScope()
+        ModalBottomSheet(
+            onDismissRequest = {
+                // Dismiss = cancel: roll back annotation edits and any selection
+                // change; the bookmark stays in edit mode as visual feedback.
+                scope.launch { sheetState.hide() }.invokeOnCompletion {
+                    annotatingBookmarkId = null
+                }
+            },
+            sheetState = sheetState,
+            dragHandle = { }
+        ) {
+            BookmarkEditSheet(
+                bookmark = bookmark,
+                onLiveChange = { updated ->
+                    // Hold edits in memory; persisted only on save.
+                    annotatingBookmark = updated
+                },
+                onSave = { updated ->
+                    // Commit annotation + any selection-range change in one go.
+                    val repo = repository
+                    val change = pendingRangeChange
+                    val verses = chapter.verses
+                    val toSave = if (change == null) {
+                        updated
+                    } else {
+                        val startIdx = change.startVerseIndex
+                        val endIdx = change.endVerseIndex
+                        if (startIdx in verses.indices && endIdx in verses.indices) {
+                            val spans = selectionState.selectedTexts.map { it.text }
+                            val quote = textQuoteForSelection(change, spans, verses)
+                            updated.copy(
+                                startVerse = verseNumberOf(verses[startIdx]),
+                                startOffset = change.startOffset,
+                                endVerse = verseNumberOf(verses[endIdx]),
+                                endOffset = change.endOffset,
+                                exact = quote.exact,
+                                prefix = quote.prefix,
+                                suffix = quote.suffix,
+                                updatedAt = System.currentTimeMillis(),
+                            )
+                        } else {
+                            updated
+                        }
+                    }
+                    if (repo != null) {
+                        runCatching { repo.saveBookmark(toSave) }
+                    }
+                    scope.launch { sheetState.hide() }.invokeOnCompletion {
+                        // Edit mode dismissed as visual feedback that all was saved.
+                        annotatingBookmarkId = null
+                        editingBookmarkId = null
+                        selectionState.clear()
+                    }
+                },
+                onCancel = {
+                    // Cancel = roll back annotation edits and selection changes;
+                    // the bookmark remains in edit mode.
+                    scope.launch { sheetState.hide() }.invokeOnCompletion {
+                        annotatingBookmarkId = null
+                    }
+                }
+            )
         }
     }
 }
@@ -796,6 +974,7 @@ internal const val MAX_ZOOM_LEVEL = 700
 
 /** Stable key for the "Ajouter un signet" context-menu entry. */
 private val AddBookmarkKey = Any()
+private val AnnotateBookmarkKey = Any()
 private val DeleteBookmarkKey = Any()
 
 /**

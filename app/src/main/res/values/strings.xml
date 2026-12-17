@@ -47,6 +47,7 @@
     <!-- Context menu buttons -->
     <string name="action_bookmark_add">Ajouter un signet</string>
     <string name="action_bookmark_save">Enregistrer</string>
+    <string name="action_bookmark_annotate">Annoter</string>
     <string name="action_bookmark_delete">Supprimer</string>
 
     <!-- Dialogs -->
