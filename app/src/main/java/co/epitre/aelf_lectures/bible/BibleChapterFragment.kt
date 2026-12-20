@@ -30,28 +30,25 @@ import co.epitre.aelf_lectures.settings.SettingsActivity
 /**
  * Compose rendering of a Bible chapter.
  *
- * Replaces the previous WebView-based implementation (kept as
- * [BibleChapterFragmentWebView] for reference). The chapter is rebuilt from the
- * database as a [ChapterContent] (title + verses) and rendered by
- * [BibleChapterScreen]: the light/dark CSS palette is reproduced in Compose,
- * the chapter text is selectable (verse numbers excluded), and the shared
- * text-zoom preference is honored live. Pinch-to-zoom scales the text and
- * persists the zoom, mirroring ReadingPinchToZoomListener. Existing bookmarks
- * are displayed as colored highlights over the verse text (read-only; creation
- * and editing come in a later iteration).
+ * The chapter is rebuilt from the database as a [ChapterContent] (title +
+ * verses) and rendered by [BibleChapterScreen]: the light/dark CSS palette is
+ * reproduced in Compose, the chapter text is selectable (verse numbers
+ * excluded), and the shared text-zoom preference is honored live.
+ * Pinch-to-zoom scales the text and persists the zoom, mirroring
+ * ReadingPinchToZoomListener. Existing bookmarks are displayed as colored
+ * highlights over the verse text (read-only; creation and editing come in a
+ * later iteration).
  *
- * Deferred to a later iteration (still in [BibleChapterFragmentWebView]):
- * auto verse highlight on incoming link, keyword underline from search, and
- * the bookmark creation / edition workflow.
+ * Deferred to a later iteration: auto verse highlight on incoming link, and
+ * keyword underline from search.
  */
 class BibleChapterFragment : Fragment() {
 
     /**
      * The fragment arguments.
      *
-     * Note: [ARG_HIGHLIGHT], [ARG_REFERENCE] and [ARG_BOOKMARK] are still passed
-     * by [BibleChapterPagerAdapter] for the deferred highlight / auto-scroll /
-     * bookmark features; they are intentionally unused until those are ported.
+     * Note: [ARG_HIGHLIGHT], [ARG_REFERENCE] and [ARG_BOOKMARK] are intentionally
+     * unused until the deferred highlight / auto-scroll features are ported.
      */
     companion object {
         const val ARG_HIGHLIGHT = "highlight"

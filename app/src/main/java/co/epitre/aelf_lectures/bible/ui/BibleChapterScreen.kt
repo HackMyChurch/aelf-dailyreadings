@@ -97,15 +97,12 @@ import kotlin.time.Duration.Companion.milliseconds
  *    edge (CSS `.line:focus`), helping the reader keep track of their place
  *  - pinch-to-zoom: a two-finger pinch scales the text live and persists the
  *    zoom (100..700%), mirroring ReadingPinchToZoomListener
- *  - bookmark display: existing bookmarks are painted as colored highlights
- *    over the verse text (read-only; creation/edition come later)
+ *  - bookmark display and edition: bookmarks are painted as colored highlights
+ *    over the verse text and can be created/edited via the selection context menu
  *
- * Deferred to a later iteration (kept in [BibleChapterFragmentWebView]):
+ * Deferred to a later iteration:
  *  - automatic verse highlight on incoming link
  *  - automatic keyword underline when coming from search
- *  - the bookmark creation / edition workflow
- *
- * See [BibleChapterFragmentWebView] (legacy WebView reference) for the deferred features.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

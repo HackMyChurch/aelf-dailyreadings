@@ -11,8 +11,7 @@ import co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmark
 /**
  * Pure helpers that turn a Compose text selection into the fields a
  * [co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmark] needs — the
- * ported equivalent of the legacy WebView `saveCurrentSelection()` in
- * `assets/js/bookmarks.js`.
+ * ported equivalent of the legacy WebView `saveCurrentSelection()` (since removed).
  *
  * ## How the selection is recovered
  *
@@ -205,8 +204,8 @@ data class BibleBookmarkTextQuote(
 
 /**
  * Builds the bookmark's `exact` / `prefix` / `suffix` triple, mirroring
- * `getCleanTextForRange()` + `getCleanTextBefore()/After()` in
- * `assets/js/bookmarks.js` (30-char context, with a separating space).
+ * `getCleanTextForRange()` + `getCleanTextBefore()/After()` in the legacy
+ * bookmarks JS (30-char context, with a separating space).
  */
 fun textQuoteForSelection(
     selection: VerseSelection,

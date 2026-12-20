@@ -28,8 +28,8 @@ import co.epitre.aelf_lectures.utils.HardwareDetection;
 public class LecturesApplication extends Application {
     // General configuration
     private static final String TAG = "LecturesApplication";
-    private static final int INITIAL_WEB_VIEWS = 4; // Typical observed, when swiping
-    private static final int MAX_WEB_VIEW = 6; // Maximum observed, when jumping in the Bible
+    private static final int INITIAL_WEB_VIEWS = 2; // Pre-created at startup
+    private static final int MAX_WEB_VIEW = 3; // Pool capacity, grown on demand
 
     // Resources
     private static LecturesApplication instance;
