@@ -2,7 +2,6 @@ package co.epitre.aelf_lectures.bible.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1076,7 +1075,7 @@ fun BibleChapterScreenZoomPreview() {
     BibleChapterScreen(
         chapter = ChapterContent(title = "Chapitre 1", verses = genesis1Verses),
         zoomLevel = 130,
-        nightMode = isSystemInDarkTheme(),
+        nightMode = aelfIsDarkTheme(),
         initialFocusedVerse = 2, // verse 3
     )
 }

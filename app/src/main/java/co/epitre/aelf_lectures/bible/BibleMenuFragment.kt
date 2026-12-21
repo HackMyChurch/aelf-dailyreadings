@@ -38,16 +38,18 @@ class BibleMenuFragment : BibleFragment() {
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                BibleMenuScreen(
-                    initialBiblePartId = initialBiblePartId,
-                    onPageChanged = { page ->
-                        currentPageState = page
-                    },
-                    onItemClick = { link ->
-                        val act = activity as? LecturesActivity
-                        act?.onIntent(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
-                    }
-                )
+                co.epitre.aelf_lectures.bible.ui.AelfComposeTheme {
+                    BibleMenuScreen(
+                        initialBiblePartId = initialBiblePartId,
+                        onPageChanged = { page ->
+                            currentPageState = page
+                        },
+                        onItemClick = { link ->
+                            val act = activity as? LecturesActivity
+                            act?.onIntent(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+                        }
+                    )
+                }
             }
         }
     }

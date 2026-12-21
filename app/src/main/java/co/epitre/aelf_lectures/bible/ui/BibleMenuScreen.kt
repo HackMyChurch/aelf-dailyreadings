@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -140,7 +139,7 @@ fun BibleMenuScreen(
         }
     }
 
-    val isDark = isSystemInDarkTheme()
+    val isDark = aelfIsDarkTheme()
 
     val tabContainerColor = if (isDark) {
         colorResource(R.color.dark_aelf_primary_dark)
@@ -428,7 +427,7 @@ fun BibleBookGrid(
 
     val entries = part.bibleBookEntries
     val navBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val isDark = isSystemInDarkTheme()
+    val isDark = aelfIsDarkTheme()
 
     val accentColor = if (isDark) {
         colorResource(R.color.dark_aelf_accent)

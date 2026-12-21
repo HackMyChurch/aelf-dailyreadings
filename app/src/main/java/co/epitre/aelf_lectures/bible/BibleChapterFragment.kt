@@ -118,26 +118,28 @@ class BibleChapterFragment : Fragment() {
                     prefs.registerOnSharedPreferenceChangeListener(listener)
                     onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
                 }
-                BibleChapterScreen(
-                    chapter = content,
-                    zoomLevel = zoom.intValue,
-                    nightMode = isNightMode(),
-                    bookmarks = bookmarks,
-                    targetBookmarkId = targetBookmarkId,
-                    referenceVerseNumbers = referenceVerseNumbers(targetReference, chapter),
-                    pinchToZoomEnabled = prefs.getBoolean(
-                        SettingsActivity.KEY_PREF_DISP_PINCH_TO_ZOOM, true,
-                    ),
-                    onZoomChanged = { newZoom ->
-                        zoom.intValue = newZoom
-                        prefs.edit()
-                            .putInt(SettingsActivity.KEY_PREF_DISP_FONT_SIZE, newZoom)
-                            .apply()
-                    },
-                    bookRef = bookRef,
-                    chapterRef = chapter,
-                    repository = BibleBookmarkRepository.getInstance(requireContext()),
-                )
+                co.epitre.aelf_lectures.bible.ui.AelfComposeTheme {
+                    BibleChapterScreen(
+                        chapter = content,
+                        zoomLevel = zoom.intValue,
+                        nightMode = isNightMode(),
+                        bookmarks = bookmarks,
+                        targetBookmarkId = targetBookmarkId,
+                        referenceVerseNumbers = referenceVerseNumbers(targetReference, chapter),
+                        pinchToZoomEnabled = prefs.getBoolean(
+                            SettingsActivity.KEY_PREF_DISP_PINCH_TO_ZOOM, true,
+                        ),
+                        onZoomChanged = { newZoom ->
+                            zoom.intValue = newZoom
+                            prefs.edit()
+                                .putInt(SettingsActivity.KEY_PREF_DISP_FONT_SIZE, newZoom)
+                                .apply()
+                        },
+                        bookRef = bookRef,
+                        chapterRef = chapter,
+                        repository = BibleBookmarkRepository.getInstance(requireContext()),
+                    )
+                }
             }
         }
     }

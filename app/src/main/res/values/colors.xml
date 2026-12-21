@@ -23,4 +23,13 @@
 
 	<!-- Common -->
 	<color name="white">#ffffffff</color>
+
+	<!-- Compose "shell" palette: matches the app bar popup and the settings
+	     screen, which are themed from the AppCompat theme's window background
+	     and text colors rather than the lecture (reading) palette. -->
+	<color name="light_aelf_shell_background">#F0EADF</color>
+	<color name="light_aelf_shell_text">#13171F</color>
+	<color name="dark_aelf_shell_background">#2E2E33</color>
+	<color name="dark_aelf_shell_text">#FFFFFF</color>
+	<color name="dark_aelf_shell_text_muted">#C1C1C2</color>
 </resources>

@@ -243,30 +243,32 @@ class BibleSearchFragment : BibleFragment(), SearchView.OnQueryTextListener {
                     searchResults = results
                 }
 
-                BibleSearchScreen(
-                    query = query,
-                    sort = sort,
-                    searchResults = searchResults,
-                    initialSelectedParts = selectedParts,
-                    initialSelectedSections = selectedSections,
-                    initialSelectedBooks = selectedBooks,
-                    shouldPulseFilter = hasUriFilter,
-                    onSortChanged = { newSort ->
-                        sortState.value = newSort
-                    },
-                    onSelectionChanged = { parts, sections, books, flatFilter ->
-                        selectedPartsState.value = parts
-                        selectedSectionsState.value = sections
-                        selectedBooksState.value = books
-                        bookFilterState.value = flatFilter
-                    },
-                    onItemClick = { link ->
-                        onItemClick(link)
-                    },
-                    isFilterSheetVisible = isFilterSheetVisible,
-                    onOpenFilter = { openFilterSheet() },
-                    onDismissFilter = { dismissFilterSheet() }
-                )
+                co.epitre.aelf_lectures.bible.ui.AelfComposeTheme {
+                    BibleSearchScreen(
+                        query = query,
+                        sort = sort,
+                        searchResults = searchResults,
+                        initialSelectedParts = selectedParts,
+                        initialSelectedSections = selectedSections,
+                        initialSelectedBooks = selectedBooks,
+                        shouldPulseFilter = hasUriFilter,
+                        onSortChanged = { newSort ->
+                            sortState.value = newSort
+                        },
+                        onSelectionChanged = { parts, sections, books, flatFilter ->
+                            selectedPartsState.value = parts
+                            selectedSectionsState.value = sections
+                            selectedBooksState.value = books
+                            bookFilterState.value = flatFilter
+                        },
+                        onItemClick = { link ->
+                            onItemClick(link)
+                        },
+                        isFilterSheetVisible = isFilterSheetVisible,
+                        onOpenFilter = { openFilterSheet() },
+                        onDismissFilter = { dismissFilterSheet() }
+                    )
+                }
             }
         }
     }

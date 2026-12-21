@@ -97,7 +97,9 @@ public class BaseActivity extends AppCompatActivity implements
     public boolean getNightMode(){
         return this.nightMode;
     }
-    private String getDesiredDisplayMode() {
+
+    /** Reads the app's own "Mode nuit" preference (auto/day/night). */
+    protected String getDesiredDisplayMode() {
         String defaultMode = getResources().getString(R.string.pref_disp_night_mode_v2_def);
         String desiredDisplayMode = settings.getString(
                 SettingsActivity.KEY_PREF_DISP_NIGHT_MODE_V2,

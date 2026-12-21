@@ -8,7 +8,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
@@ -92,9 +91,9 @@ fun BibleBookmarksScreen(
         }
     }
 
-    val bgColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
-    val dividerColor = if (isSystemInDarkTheme()) Color(0xFF3B3C42) else colorResource(R.color.light_aelf_lecture_background_darker)
-    val accentColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
+    val bgColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
+    val dividerColor = if (aelfIsDarkTheme()) Color(0xFF3B3C42) else colorResource(R.color.light_aelf_lecture_background_darker)
+    val accentColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
 
     val rippleConfiguration = RippleConfiguration(
         color = accentColor,
@@ -206,8 +205,8 @@ private fun BookmarkHeader(
     onSortChanged: (SortOrder) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val accentColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
-    val lectureBgColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
+    val accentColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
+    val lectureBgColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
 
     Column(
         modifier = modifier
@@ -252,8 +251,8 @@ private fun BookmarkSortBar(
     onSortChanged: (SortOrder) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val accentColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
-    val lectureBgColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
+    val accentColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
+    val lectureBgColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
 
     val isBibleOrder = sortOrder == SortOrder.BIBLE_ORDER
     val indicatorOffset by animateDpAsState(
@@ -347,7 +346,7 @@ private fun BookmarksList(
     listState: LazyListState = rememberLazyListState()
 ) {
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val dividerColor = if (isSystemInDarkTheme()) Color(0xFF3B3C42) else colorResource(R.color.light_aelf_lecture_background_darker)
+    val dividerColor = if (aelfIsDarkTheme()) Color(0xFF3B3C42) else colorResource(R.color.light_aelf_lecture_background_darker)
 
     LazyColumn(
         state = listState,
@@ -384,7 +383,7 @@ private fun BookmarksList(
 private fun BookmarksHint(
     modifier: Modifier = Modifier,
 ) {
-    val textColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)
+    val textColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -442,10 +441,10 @@ private fun BookmarkItem(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val lectureBgColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
-    val accentColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
-    val textColor = if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)
-    val mutedTextColor = (if (isSystemInDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)).copy(alpha = 0.7f)
+    val lectureBgColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_lecture_background) else colorResource(R.color.light_aelf_lecture_background)
+    val accentColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
+    val textColor = if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)
+    val mutedTextColor = (if (aelfIsDarkTheme()) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)).copy(alpha = 0.7f)
 
     val bookEntry = BibleBookList.getInstance().findBookEntry(bookmark.bookRef)
     val bookName = bookEntry?.bookName ?: bookmark.bookRef
@@ -473,7 +472,7 @@ private fun BookmarkItem(
         }
     }
 
-    val isDark = isSystemInDarkTheme()
+    val isDark = aelfIsDarkTheme()
     val sanitizedText = sanitizeText(bookmark.exact)
     val bookmarkTint = remember(bookmark.colorKey, isDark) {
         hexToComposeColor(BibleBookmarkColor.fromKey(bookmark.colorKey).iconHex(isDark))

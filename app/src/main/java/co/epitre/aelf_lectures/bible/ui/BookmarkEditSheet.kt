@@ -3,7 +3,6 @@ package co.epitre.aelf_lectures.bible.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -37,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,10 +66,10 @@ internal fun BookmarkEditSheet(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = aelfIsDarkTheme()
     val accentColor = if (isDark) colorResource(R.color.dark_aelf_accent) else colorResource(R.color.light_aelf_accent)
-    val textColor = if (isDark) colorResource(R.color.dark_aelf_lecture_text) else colorResource(R.color.light_aelf_lecture_text)
-    val dividerColor = if (isDark) Color(0xFF3B3C42) else colorResource(R.color.light_aelf_lecture_background_darker)
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant
 
     // Pre-fill from the bookmark's current values
     var selectedColorKey by remember { mutableStateOf(bookmark.colorKey) }
@@ -229,10 +229,16 @@ internal fun BookmarkEditSheet(
                 ) {
                     Text(text = "Annuler", fontSize = 16.sp)
                 }
+                // Container is the aelf accent; label is the contrasting
+                // lecture background of the current mode, as elsewhere.
                 Button(
                     onClick = { onSave(buildUpdated()) },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = accentColor,
+                        contentColor = if (isDark) colorResource(R.color.dark_aelf_lecture_background)
+                        else colorResource(R.color.light_aelf_lecture_background)
+                    )
                 ) {
                     Text(text = "Enregistrer", fontSize = 16.sp)
                 }
@@ -265,25 +271,28 @@ private fun sampleBookmark(): BibleBookmark = BibleBookmark(
 @Preview(showBackground = true, name = "Edit Sheet (Light)", device = "id:pixel_8")
 @Composable
 private fun BookmarkEditSheetLightPreview() {
-    BookmarkEditSheetPreview(false)
-}
-
-@Preview(showBackground = true, name = "Edit Sheet (Dark)", device = "id:pixel_8")
-@Composable
-private fun BookmarkEditSheetDarkPreview() {
-    BookmarkEditSheetPreview(true)
-}
-
-@Composable
-private fun BookmarkEditSheetPreview(isDark: Boolean) {
-    val bg = if (isDark) Color(0xFF1D1E23) else Color(0xFFEFE3CE)
-    Surface(modifier = Modifier.fillMaxSize(), color = bg) {
+    MaterialTheme {
         BookmarkEditSheet(
             bookmark = sampleBookmark(),
             onLiveChange = { },
             onSave = { },
             onCancel = { },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Edit Sheet (Dark)", device = "id:pixel_8")
+@Composable
+private fun BookmarkEditSheetDarkPreview() {
+    // The sheet picks the dark aelf accent via aelfIsDarkTheme().
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        BookmarkEditSheet(
+            bookmark = sampleBookmark(),
+            onLiveChange = { },
+            onSave = { },
+            onCancel = { },
+            modifier = Modifier.fillMaxSize()
         )
     }
 }
