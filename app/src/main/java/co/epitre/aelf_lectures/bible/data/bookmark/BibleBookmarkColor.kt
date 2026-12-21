@@ -9,8 +9,8 @@ package co.epitre.aelf_lectures.bible.data.bookmark
  *
  * The two themes need different values. In light mode the highlight is a pastel
  * (dark text on top) and the icon is a dark, saturated hue so it reads on the
- * cream background. In dark mode the highlight is a darker tone (light text on
- * top, lower luminance) and the icon is a light pastel so it reads on the dark
+ * cream background. In dark mode the highlight is a saturated mid-tone (light text on
+ * top, WCAG AA contrast) and the icon is a light pastel so it reads on the dark
  * background.
  *
  * NOTE: the highlight hexes must stay in sync with the `.aelf-bm-{key}` rules
@@ -26,12 +26,12 @@ enum class BibleBookmarkColor(
     val darkHighlightHex: String,
     val darkIconHex: String,
 ) {
-    YELLOW("yellow", "Jaune", "#F6E06E", "#D4A000", "#4A4119", "#FDE047"),
-    ORANGE("orange", "Orange", "#F7C59F", "#D84315", "#4F2D1A", "#FB923C"),
-    PINK("pink", "Rose", "#F5B8CE", "#C2185B", "#4D2236", "#F472B6"),
-    PURPLE("purple", "Violet", "#D3C0F5", "#6A1B9A", "#362652", "#C084FC"),
-    BLUE("blue", "Bleu", "#B3D9F7", "#1565C0", "#1C3954", "#7DD3FC"),
-    GREEN("green", "Vert", "#B8E2B8", "#2E7D32", "#1D422A", "#6EE7B7");
+    YELLOW("yellow", "Jaune", "#F6E06E", "#D4A000", "#8E6C07", "#FDE047"),
+    ORANGE("orange", "Orange", "#F7C59F", "#D84315", "#AD4F11", "#FB923C"),
+    PINK("pink", "Rose", "#F5B8CE", "#C2185B", "#C32564", "#F472B6"),
+    PURPLE("purple", "Violet", "#D3C0F5", "#6A1B9A", "#8A3ECC", "#C084FC"),
+    BLUE("blue", "Bleu", "#B3D9F7", "#1565C0", "#186CAD", "#7DD3FC"),
+    GREEN("green", "Vert", "#B8E2B8", "#2E7D32", "#177A4C", "#6EE7B7");
 
     /** Highlight background hex for the WebView, per theme. */
     fun highlightHex(isDark: Boolean): String = if (isDark) darkHighlightHex else lightHighlightHex
