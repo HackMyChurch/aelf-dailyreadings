@@ -74,7 +74,7 @@ import co.epitre.aelf_lectures.bible.data.bookmark.BibleBookmarkRepository
 import kotlin.math.hypot
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.withFrameNanos
@@ -762,7 +762,7 @@ private fun VerseLine(
     }
     LaunchedEffect(flashTriggered, hasHighlight) {
         if (hasHighlight && flashTriggered && highlightAlpha.value < 1f) {
-            highlightAlpha.animateTo(1f, animationSpec = tween(750, easing = EaseInOut))
+            highlightAlpha.animateTo(1f, animationSpec = tween(250, easing = LinearEasing))
         }
     }
     // Annotated verse body: the plain text, with a highlight background span
