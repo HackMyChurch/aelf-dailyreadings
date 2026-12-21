@@ -339,7 +339,8 @@ fun BibleChapterScreen(
         pendingRestore = sel
     }
 
-    // In edit mode, tint the selection with the edited bookmark's colors; keep defaults otherwise.
+    // In edit mode, tint the selection with the edited bookmark's colors; otherwise
+    // match the legacy WebView's ::selection highlight.
     // While the annotation sheet is open, the in-memory color takes precedence so
     // swatch taps give immediate visual feedback (rolled back on cancel).
     val editingBookmark = editingBookmarkId?.let { id ->
@@ -355,7 +356,12 @@ fun BibleChapterScreen(
                 backgroundColor = Color(android.graphics.Color.parseColor(bookmarkColor.highlightHex(nightMode))),
             )
         } else {
-            defaultSelectionColors
+            // Match the legacy CSS ::selection highlight (M3's default tints it
+            // with the red accent); keep the themed handle color.
+            TextSelectionColors(
+                handleColor = defaultSelectionColors.handleColor,
+                backgroundColor = if (nightMode) DarkSelectionHighlight else LightSelectionHighlight,
+            )
         }
     }
 
@@ -881,6 +887,10 @@ private val LightVerseNumber = Color(0xFFBF2329) // rgba(191,35,41,1)
 private val DarkBackground = Color(0xFF1D1E23)
 private val DarkText = Color(0xFFF8F7FA)
 private val DarkVerseNumber = Color(0xFFF9787E)
+
+// Text selection highlight, matching the legacy CSS ::selection background.
+private val LightSelectionHighlight = Color(0x1F5D451A) // rgba(93,69,26,.12)
+private val DarkSelectionHighlight = Color(0x4DEFE9DE) // rgba(239,233,222,.3)
 
 /** Reference background base color (opaque); the tint alpha is applied separately. */
 private fun referenceBaseColor(isDark: Boolean): Color =
